@@ -33,6 +33,6 @@ void main() {
     await tester.scrollUntilVisible(find.text('Tambah tujuan'), 200);
     await tester.tap(find.text('Tambah tujuan'));
     await tester.pumpAndSettle();
-    expect(find.text('TAMBAH TARGET'), findsOneWidget);
+    expect(find.text('BUAT TARGET'), findsOneWidget);
   });
 }
