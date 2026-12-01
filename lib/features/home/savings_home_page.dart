@@ -491,7 +491,9 @@ class _BalancedOverview extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.accent, onHabit);
       final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.highlight, onSaving);
-      if (constraints.maxWidth < 600) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
+      if (constraints.maxWidth < 600) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
+      }
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: h), const SizedBox(width: 12), Expanded(child: s)]);
     });
   }
