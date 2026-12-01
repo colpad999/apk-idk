@@ -46,7 +46,7 @@ class _NavigationCenterPageState extends State<NavigationCenterPage> {
       ('FINANCIAL', 'Budget Planner', Icons.pie_chart_outline, () => _page(Scaffold(appBar: AppBar(title: const Text('BUDGET PLANNER')), body: const BudgetPage()))),
       ('FINANCIAL', 'Statistics', Icons.bar_chart, () => _tab(3)),
       ('FINANCIAL', 'Virtual Money Jar', Icons.savings_outlined, () => _page(const VirtualJarsPage())),
-      ('PRODUCTIVITY', 'Habit Tracker', Icons.checklist, () => _page(const HabitsPage())),
+      ('PRODUCTIVITY', 'Habit Tracker', Icons.checklist, () => _tab(5)),
       ('PRODUCTIVITY', 'Kalender aktivitas', Icons.calendar_month, () => _page(const ActivityCalendarPage())),
       ('PRODUCTIVITY', 'Pencapaian & statistik mood', Icons.emoji_events_outlined, () => _page(const LifeInsightsPage())),
       ('PRODUCTIVITY', 'Saving Challenge', Icons.emoji_events_outlined, () => _page(const SavingChallengesPage())),

@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../core/utils/currency.dart';
 import '../../data/savings_transaction.dart';
+import '../../data/habit.dart';
 import '../../shared/neo_components.dart';
 import '../../shared/neo_feedback.dart';
 import '../../shared/transaction_tile.dart';
@@ -51,9 +52,8 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
     final palette = NeoPalette.of(context);
     final destinations = [
       const _Destination('Home', Icons.home_outlined, Icons.home_rounded),
+      const _Destination('Habit', Icons.checklist_outlined, Icons.checklist_rounded),
       const _Destination('Savings', Icons.flag_outlined, Icons.flag_rounded),
-      const _Destination('Activity', Icons.receipt_long_outlined, Icons.receipt_long_rounded),
-      const _Destination('Statistics', Icons.bar_chart_outlined, Icons.bar_chart_rounded),
       const _Destination('More', Icons.grid_view_outlined, Icons.grid_view_rounded),
     ];
     return Scaffold(
@@ -96,6 +96,7 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
             onOpenSimulator: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                     builder: (context) => const SavingsSimulatorPage()))),
+        const HabitsPage(),
       ]),
       floatingActionButton: _selectedIndex == 0 || _selectedIndex == 2
           ? FloatingActionButton.extended(
@@ -111,8 +112,8 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
           : null,
       bottomNavigationBar: _NeoNavigationBar(
         destinations: destinations,
-        selectedIndex: _selectedIndex,
-        onSelect: (index) => setState(() => _selectedIndex = index),
+        selectedIndex: switch (_selectedIndex) { 0 => 0, 5 => 1, 1 || 2 || 3 => 2, _ => 3 },
+        onSelect: (index) => setState(() => _selectedIndex = [0, 5, 1, 4][index]),
       ),
     );
   }
@@ -222,7 +223,14 @@ class DashboardPage extends ConsumerWidget {
               ])),
               NeoIconButton(tooltip: 'Buka profil', icon: Icons.person_outline_rounded, color: palette.primary, onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()))),
             ])),
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
+            const NeoSectionTitle('HABIT × SAVING'),
+            const SizedBox(height: 10),
+            _BalancedOverview(
+              habits: ref.watch(habitsProvider), summary: summary, goals: goals,
+              hidden: hidden, onHabit: () => onOpenTab(5), onSaving: () => onOpenTab(1),
+            ),
+            const SizedBox(height: 18),
             summary.when(
               loading: () => const NeoCard(
                   child: SizedBox(
@@ -441,6 +449,51 @@ class DashboardPage extends ConsumerWidget {
                 style: TextStyle(color: palette.muted, fontSize: 11)),
           ]),
     );
+  }
+}
+
+/// Both pillars use identical visual hierarchy and independently loaded data.
+class _BalancedOverview extends StatelessWidget {
+  const _BalancedOverview({required this.habits, required this.summary, required this.goals,
+    required this.hidden, required this.onHabit, required this.onSaving});
+  final AsyncValue<List<Habit>> habits;
+  final AsyncValue<SavingsSummary> summary;
+  final AsyncValue<List<SavingGoal>> goals;
+  final bool hidden;
+  final VoidCallback onHabit, onSaving;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    final today = DateTime.now();
+    final habitText = habits.when(
+      loading: () => 'Memuat…', error: (_, __) => 'Habit belum dapat dimuat',
+      data: (items) {
+        final scheduled = items.where((h) => h.isActive && h.isOpportunity(today)).toList();
+        final done = scheduled.where((h) => h.isComplete(today)).length;
+        return '$done / ${scheduled.length} selesai hari ini';
+      });
+    final moneyText = summary.when(
+      loading: () => 'Memuat…', error: (_, __) => 'Saldo belum dapat dimuat',
+      data: (value) => hidden ? '••••••' : formatRupiah(value.totalAssets));
+    final goalText = goals.when(
+      loading: () => 'Memuat tujuan…', error: (_, __) => 'Tujuan belum dapat dimuat',
+      data: (items) => '${items.where((g) => g.progress >= 1).length} / ${items.length} tujuan tercapai');
+    Widget tile(String title, String value, String detail, IconData icon, Color color, VoidCallback onTap) =>
+      NeoCard(color: color, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Icon(icon, color: p.text), const SizedBox(width: 8), Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium))]),
+        const SizedBox(height: 10),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4), Text(detail, style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 6),
+        TextButton(onPressed: onTap, child: const Text('Lihat semua')),
+      ]));
+    return LayoutBuilder(builder: (context, constraints) {
+      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.accent, onHabit);
+      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.highlight, onSaving);
+      if (constraints.maxWidth < 600) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: h), const SizedBox(width: 12), Expanded(child: s)]);
+    });
   }
 }
 

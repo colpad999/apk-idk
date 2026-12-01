@@ -97,9 +97,9 @@ void main() {
     await tester.tap(find.text('Savings'));
     await tester.pumpAndSettle();
     expect(find.text('Target tabungan'), findsOneWidget);
-    await tester.tap(find.text('Statistics'));
+    await tester.tap(find.text('Habit'));
     await tester.pumpAndSettle();
-    expect(find.text('STATISTICS ⚡'), findsOneWidget);
+    expect(find.text('HABIT TRACKER'), findsOneWidget);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('Pengaturan'), findsOneWidget);
