@@ -25,12 +25,16 @@ void main() {
     ], child: const ColpadApp()));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Tambah habit'), 250);
+    await Scrollable.ensureVisible(tester.element(find.text('Tambah habit')), alignment: .35);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tambah habit'));
     await tester.pumpAndSettle();
     expect(find.text('TAMBAH HABIT'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Tambah tujuan'), 200);
+    await Scrollable.ensureVisible(tester.element(find.text('Tambah tujuan')), alignment: .35);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tambah tujuan'));
     await tester.pumpAndSettle();
     expect(find.text('BUAT TARGET'), findsOneWidget);
