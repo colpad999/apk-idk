@@ -282,6 +282,7 @@ class _ReminderSettingsPageState extends ConsumerState<ReminderSettingsPage> {
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<ReminderRecurrence>(
+              isExpanded: true,
           initialValue: reminder.recurrence,
           decoration: const InputDecoration(labelText: 'Jadwal'),
           items: const [

@@ -187,6 +187,7 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
             ]),
             const SizedBox(height: 20),
             DropdownButtonFormField<HabitFrequency>(
+              isExpanded: true,
               initialValue: _frequency,
               decoration: const InputDecoration(labelText: 'Target frekuensi'),
               items: const [

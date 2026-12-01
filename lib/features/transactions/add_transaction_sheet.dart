@@ -190,6 +190,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                 const SizedBox(height: 12),
                 if (_type == TransactionType.expense)
                   DropdownButtonFormField<String>(
+              isExpanded: true,
                     initialValue:
                         budgetCategories.contains(_categoryController.text)
                             ? _categoryController.text
@@ -226,6 +227,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                         error: (error, stack) =>
                             const Text('Daftar target tidak dapat dimuat.'),
                         data: (goals) => DropdownButtonFormField<int?>(
+              isExpanded: true,
                           initialValue: _goalId,
                           decoration: const InputDecoration(
                               labelText: 'Target (opsional)'),
