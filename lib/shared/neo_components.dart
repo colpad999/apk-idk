@@ -6,7 +6,7 @@ class NeoCard extends StatelessWidget {
   const NeoCard(
       {required this.child,
       this.color,
-      this.padding = const EdgeInsets.all(16),
+      this.padding = const EdgeInsets.all(NeoTokens.spacing),
       this.shadow = true,
       super.key});
 
@@ -18,14 +18,14 @@ class NeoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    final radius = BorderRadius.circular(10);
+    final radius = BorderRadius.circular(NeoTokens.radius);
     return Container(
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: radius,
-        border: Border.all(color: palette.border, width: 2.5),
+        border: Border.all(color: palette.border, width: NeoTokens.border),
         boxShadow: shadow
-            ? [BoxShadow(color: palette.shadow, offset: const Offset(4, 4))]
+            ? [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)]
             : null,
       ),
       clipBehavior: Clip.antiAlias,

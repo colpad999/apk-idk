@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Shared geometry for cards, fields and controls across feature pages.
+abstract final class NeoTokens {
+  static const double spacingSmall = 8;
+  static const double spacing = 16;
+  static const double spacingLarge = 24;
+  static const double radius = 10;
+  static const double border = 2.5;
+  static const Offset shadow = Offset(4, 4);
+}
+
 enum NeoThemeVariant { green, blue, orange, purple }
 
 extension NeoThemeVariantLabel on NeoThemeVariant {
@@ -84,8 +94,8 @@ class NeoTheme {
         .copyWith(primary: p.primary, secondary: p.secondary, surface: p.surface,
           onPrimary: ink, onSecondary: ink, onSurface: ink);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(5),
-      borderSide: BorderSide(color: p.border, width: 2.5),
+      borderRadius: BorderRadius.circular(NeoTokens.radius),
+      borderSide: BorderSide(color: p.border, width: NeoTokens.border),
     );
     const display = 'SpaceGrotesk';
     return ThemeData(
@@ -122,7 +132,7 @@ class NeoTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: ink, minimumSize: const Size(48, 48),
         side: BorderSide(color: p.border, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(NeoTokens.radius)),
         textStyle: const TextStyle(fontWeight: FontWeight.w700))),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
