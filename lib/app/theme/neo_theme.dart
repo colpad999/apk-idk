@@ -6,9 +6,18 @@ abstract final class NeoTokens {
   static const double spacingSmall = 8;
   static const double spacing = 16;
   static const double spacingLarge = 24;
-  static const double radius = 10;
+  static const double radius = 8;
+  static const double controlRadius = 6;
   static const double border = 2.5;
-  static const Offset shadow = Offset(4, 4);
+  static const Offset shadowSmall = Offset(3, 3);
+  static const Offset shadow = Offset(5, 5);
+  static const Offset shadowLarge = Offset(8, 8);
+  static const Color ink = Color(0xFF171717);
+  static const Color paper = Color(0xFFF7F3E8);
+  static const Color yellow = Color(0xFFFFD23F);
+  static const Color coral = Color(0xFFFF6B6B);
+  static const Color blue = Color(0xFF74B9FF);
+  static const Color green = Color(0xFF88D498);
 }
 
 enum NeoThemeVariant { green, blue, orange, purple }
@@ -94,7 +103,7 @@ class NeoTheme {
         .copyWith(primary: p.primary, secondary: p.secondary, surface: p.surface,
           onPrimary: ink, onSecondary: ink, onSurface: ink);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NeoTokens.radius),
+      borderRadius: BorderRadius.circular(NeoTokens.controlRadius),
       borderSide: BorderSide(color: p.border, width: NeoTokens.border),
     );
     const display = 'SpaceGrotesk';

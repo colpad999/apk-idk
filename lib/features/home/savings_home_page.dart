@@ -16,6 +16,7 @@ import '../goals/goals_page.dart';
 import '../goals/goal_editor_page.dart';
 import '../habits/habit_editor_page.dart';
 import '../habits/habit_checkins_page.dart';
+import '../habits/habit_actions.dart';
 import '../settings/profile_page.dart';
 import '../goals/goal_cover.dart';
 import '../backup/backup_page.dart';
@@ -336,13 +337,17 @@ class DashboardPage extends ConsumerWidget {
                     for (final habit in scheduled.take(2))
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(habit.isComplete(today) ? Icons.check_circle_outline : Icons.circle_outlined),
+                        leading: IconButton(
+                          tooltip: habit.isComplete(today) ? 'Batalkan selesai ${habit.name}' : 'Tandai selesai ${habit.name}',
+                          icon: Icon(habit.isComplete(today) ? Icons.check_circle_outline : Icons.circle_outlined),
+                          onPressed: () => toggleHabitCompletion(context, ref, habit, today),
+                        ),
                         title: Text(habit.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                         subtitle: Text(habit.isComplete(today) ? 'Selesai' : 'Belum selesai'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HabitCheckinsPage(habitId: habit.id, habitName: habit.name))),
                       ),
-                    const Text('Ketuk habit untuk membuka check-in. Check-in tidak otomatis menandai selesai.', style: TextStyle(fontSize: 11)),
+                    const Text('Tombol lingkaran mencatat selesai; ketuk nama untuk check-in. Check-in tidak otomatis menandai selesai.', style: TextStyle(fontSize: 11)),
                   ],
                 ]));
               },
@@ -479,18 +484,30 @@ class _BalancedOverview extends StatelessWidget {
     final goalText = goals.when(
       loading: () => 'Memuat tujuan…', error: (_, __) => 'Tujuan belum dapat dimuat',
       data: (items) => '${items.where((g) => g.progress >= 1).length} / ${items.length} tujuan tercapai');
-    Widget tile(String title, String value, String detail, IconData icon, Color color, VoidCallback onTap) =>
-      NeoCard(color: color, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Icon(icon, color: p.text), const SizedBox(width: 8), Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium))]),
+    final habitProgress = habits.valueOrNull == null ? null : () {
+      final scheduled = habits.valueOrNull!.where((h) => h.isActive && h.isOpportunity(today)).toList();
+      return scheduled.isEmpty ? 0.0 : scheduled.where((h) => h.isComplete(today)).length / scheduled.length;
+    }();
+    final goalProgress = goals.valueOrNull == null ? null : () {
+      final items = goals.valueOrNull!;
+      final target = items.fold<int>(0, (sum, goal) => sum + goal.targetAmount);
+      final allocated = items.fold<int>(0, (sum, goal) => sum + goal.allocatedAmount);
+      return target == 0 ? 0.0 : allocated / target;
+    }();
+    Widget tile(String title, String value, String detail, IconData icon, Color color, double? progress, VoidCallback onTap) =>
+      NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: color, border: Border.all(color: p.border, width: 2), borderRadius: BorderRadius.circular(NeoTokens.controlRadius)), child: Icon(icon, color: p.text)), const SizedBox(width: 8), Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium))]),
         const SizedBox(height: 10),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
         const SizedBox(height: 4), Text(detail, style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 10),
+        if (progress == null) const LinearProgressIndicator() else NeoProgressBar(progress: progress, color: color),
         const SizedBox(height: 6),
         TextButton(onPressed: onTap, child: const Text('Lihat semua')),
       ]));
     return LayoutBuilder(builder: (context, constraints) {
-      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.accent, onHabit);
-      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.highlight, onSaving);
+      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.primary, habitProgress, onHabit);
+      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.secondary, goalProgress, onSaving);
       if (constraints.maxWidth < 600) {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
       }
