@@ -339,7 +339,12 @@ class NeoIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = NeoPalette.of(context);
-    return IconButton(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: p.shadow, offset: const Offset(2, 2))],
+      ),
+      child: IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
       icon: Icon(icon, size: 21),
@@ -348,6 +353,7 @@ class NeoIconButton extends StatelessWidget {
         backgroundColor: color ?? p.mutedSurface,
         foregroundColor: p.text,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.border, width: NeoTokens.controlBorder)),
+      ),
       ),
     );
   }
