@@ -23,9 +23,9 @@ class NeoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: radius,
-        border: Border.all(color: palette.text.withValues(alpha: .09)),
+        border: Border.all(color: palette.border, width: NeoTokens.border),
         boxShadow: shadow
-            ? [BoxShadow(color: palette.text.withValues(alpha: .05), blurRadius: 16, offset: const Offset(0, 5))]
+            ? [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)]
             : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -34,6 +34,41 @@ class NeoCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
+  }
+}
+
+/// Retro window frame. Optional actions must be supplied by the caller;
+/// the three dots are decorative, not nonfunctional controls.
+class NeoWindowCard extends StatelessWidget {
+  const NeoWindowCard({required this.title, required this.child, this.color, this.action, super.key});
+  final String title;
+  final Widget child;
+  final Color? color;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    return NeoCard(padding: EdgeInsets.zero, color: color, child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: p.secondary, border: Border(bottom: BorderSide(color: p.border, width: 2))),
+          child: Row(children: [
+            ExcludeSemantics(child: Row(children: [
+              for (final dot in [NeoTokens.bubblegum, NeoTokens.sunnyYellow, NeoTokens.lime])
+                Container(width: 10, height: 10, margin: const EdgeInsets.only(right: 4),
+                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle, border: Border.all(color: p.border))),
+            ])),
+            const SizedBox(width: 4),
+            Expanded(child: Text(title, style: Theme.of(context).textTheme.titleSmall)),
+            if (action != null) action!,
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.all(NeoTokens.space16), child: child),
+      ],
+    ));
   }
 }
 
@@ -61,12 +96,12 @@ class _NeoButtonState extends State<NeoButton> {
     final pressed = enabled && _pressed;
     return AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 90),
-      transform: Matrix4.translationValues(pressed ? 3 : 0, pressed ? 3 : 0, 0),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6),
+      transform: Matrix4.translationValues(pressed ? 2 : 0, pressed ? 2 : 0, 0),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),
         boxShadow: enabled && !pressed ? [BoxShadow(color: p.shadow, offset: const Offset(3, 3))] : null),
       child: Material(
         color: enabled ? (widget.color ?? p.primary) : p.mutedSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: p.border, width: 2)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.border, width: 2.5)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? widget.onPressed : null,
@@ -117,6 +152,7 @@ class NeoTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
           color: color ?? palette.highlight,
+          border: Border.all(color: palette.border, width: NeoTokens.controlBorder),
           borderRadius: BorderRadius.circular(99)),
       child: Text(label,
           style: TextStyle(
@@ -142,7 +178,7 @@ class NeoProgressBar extends StatelessWidget {
       child: ClipRRect(
       borderRadius: BorderRadius.circular(5),
       child: SizedBox(
-        height: 10,
+        height: 14,
         child: LayoutBuilder(builder: (context, constraints) => Stack(children: [
           Positioned.fill(child: ColoredBox(color: palette.mutedSurface)),
           AnimatedContainer(
@@ -151,6 +187,10 @@ class NeoProgressBar extends StatelessWidget {
             width: constraints.maxWidth * value,
             decoration: BoxDecoration(color: color ?? palette.primary),
           ),
+          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+            border: Border.all(color: palette.border, width: NeoTokens.controlBorder),
+            borderRadius: BorderRadius.circular(5),
+          )))),
         ])),
       ),
       ),
@@ -307,7 +347,7 @@ class NeoIconButton extends StatelessWidget {
         minimumSize: const Size(48, 48),
         backgroundColor: color ?? p.mutedSurface,
         foregroundColor: p.text,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.border, width: NeoTokens.controlBorder)),
       ),
     );
   }

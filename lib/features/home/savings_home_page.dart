@@ -140,12 +140,15 @@ class _NeoNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return Container(
+    return SafeArea(top: false, child: Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 16, 12),
       decoration: BoxDecoration(
         color: palette.surface,
-        border: Border(top: BorderSide(color: palette.text.withValues(alpha: .08))),
+        border: Border.all(color: palette.border, width: NeoTokens.border),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)],
       ),
-      child: SafeArea(top: false, child: Padding(
+      child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
         child: Row(children: [
           for (var index = 0; index < destinations.length; index++)
@@ -160,7 +163,7 @@ class _NeoNavigationBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 1),
                     decoration: BoxDecoration(
                       color: index == selectedIndex ? palette.primary : Colors.transparent,
-                      border: Border.all(color: Colors.transparent),
+                      border: Border.all(color: index == selectedIndex ? palette.border : Colors.transparent, width: 2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -174,8 +177,8 @@ class _NeoNavigationBar extends StatelessWidget {
               ),
             )),
         ]),
-      )),
-    );
+      ),
+    ));
   }
 }
 
@@ -525,9 +528,9 @@ class _HeroBalance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return NeoCard(
-      color: palette.accent,
-      padding: const EdgeInsets.all(20),
+    return NeoWindowCard(
+      title: 'RINGKASAN KEUANGAN',
+      color: palette.surface,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(

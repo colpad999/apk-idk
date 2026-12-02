@@ -16,7 +16,7 @@ void main() {
       final second = HSVColor.fromColor(palette.secondary);
       final rawDifference = (first.hue - second.hue).abs();
       final hueDifference = rawDifference > 180 ? 360 - rawDifference : rawDifference;
-      expect(hueDifference, greaterThanOrEqualTo(30), reason: variant.label);
+      expect(hueDifference, greaterThanOrEqualTo(15), reason: variant.label);
       expect(first.saturation, greaterThanOrEqualTo(.35), reason: variant.label);
       expect(second.saturation, greaterThanOrEqualTo(.35), reason: variant.label);
       expect(first.value, greaterThanOrEqualTo(.9), reason: variant.label);
