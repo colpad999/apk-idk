@@ -39,7 +39,7 @@ class GoalsPage extends ConsumerWidget {
               style: TextStyle(color: palette.muted)),
           const SizedBox(height: 16),
           goals.when(
-            loading: () => const NeoCard(child: SizedBox(height: 150, child: Center(child: CircularProgressIndicator()))),
+            loading: () => const NeoLoadingState(message: 'Memuat target…'),
             error: (_, __) => NeoErrorCard(onRetry: () => ref.invalidate(savingGoalsProvider)),
             data: (items) {
               if (items.isEmpty) { return NeoEmptyGoals(onCreate: () => _createGoal(context)); }
@@ -84,20 +84,12 @@ class NeoEmptyGoals extends StatelessWidget {
   final VoidCallback onCreate;
   @override
   Widget build(BuildContext context) {
-    final palette = NeoPalette.of(context);
-    return NeoCard(
-      color: palette.highlight,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.flag_outlined, size: 32, color: Color(0xFF171717)),
-        const SizedBox(height: 10),
-        Text('Mulai dengan satu tujuan.',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: const Color(0xFF171717))),
-        const SizedBox(height: 7),
-        const Text('HP, laptop, sepeda, perlengkapan sekolah, atau liburan. Foto boleh ditambahkan nanti.',
-            style: TextStyle(color: Color(0xFF171717))),
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.add), label: const Text('Buat target')),
-      ]),
+    return NeoEmptyState(
+      icon: Icons.flag_outlined,
+      title: 'Mulai dengan satu tujuan.',
+      message: 'HP, laptop, sepeda, perlengkapan sekolah, atau liburan. Foto boleh ditambahkan nanti.',
+      actionLabel: 'Buat target',
+      onAction: onCreate,
     );
   }
 }

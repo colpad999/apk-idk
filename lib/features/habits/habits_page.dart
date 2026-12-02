@@ -62,8 +62,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                 style: TextStyle(color: palette.muted)),
             const SizedBox(height: 17),
             habits.when(
-              loading: () => const NeoCard(
-                  child: SizedBox(height: 130, child: Center(child: CircularProgressIndicator()))),
+              loading: () => const NeoLoadingState(message: 'Memuat habit…'),
               error: (_, __) => NeoErrorCard(
                   message: 'Habit gagal dimuat. Data lama tetap aman.',
                   onRetry: () => ref.invalidate(habitsProvider)),
@@ -78,7 +77,10 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                       onAction: () => _openEditor(),
                     ),
                     const SizedBox(height: 18),
-                    const NeoSectionTitle('CONTOH UNTUKMU'),
+                    ExpansionTile(
+                      title: const Text('Contoh habit untukmu'),
+                      childrenPadding: const EdgeInsets.only(bottom: NeoTokens.space12),
+                      children: [
                     const SizedBox(height: 9),
                     const Text('Contoh inspirasi—nama bisa diubah sebelum disimpan.', style: TextStyle(fontSize: 12)),
                     for (final group in <String, List<String>>{
@@ -97,6 +99,8 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                           ActionChip(label: Text(example), onPressed: () => _openEditor(null, example)),
                       ]),
                     ],
+                      ],
+                    ),
                   ]);
                 }
                 final active = items.where((habit) => habit.isActive).toList();

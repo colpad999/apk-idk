@@ -3,11 +3,23 @@ import 'package:flutter/services.dart';
 
 /// Shared geometry for cards, fields and controls across feature pages.
 abstract final class NeoTokens {
-  static const double spacingSmall = 8;
-  static const double spacing = 16;
-  static const double spacingLarge = 24;
+  static const double space4 = 4;
+  static const double space8 = 8;
+  static const double space12 = 12;
+  static const double space16 = 16;
+  static const double space20 = 20;
+  static const double space24 = 24;
+  static const double space32 = 32;
+  static const double space40 = 40;
+  static const double space48 = 48;
+  static const double spacingSmall = space8;
+  static const double spacing = space16;
+  static const double spacingLarge = space24;
   static const double radius = 8;
   static const double controlRadius = 6;
+  static const double chipRadius = 99;
+  static const double dialogRadius = 8;
+  static const double minimumTouchTarget = 48;
   static const double border = 2.5;
   static const Offset shadowSmall = Offset(3, 3);
   static const Offset shadow = Offset(5, 5);
@@ -18,6 +30,11 @@ abstract final class NeoTokens {
   static const Color coral = Color(0xFFFF6B6B);
   static const Color blue = Color(0xFF74B9FF);
   static const Color green = Color(0xFF88D498);
+  // Semantic colors are paired with dark ink on light surfaces.
+  static const Color success = Color(0xFF88D498);
+  static const Color warning = Color(0xFFFFD23F);
+  static const Color error = Color(0xFFB3261E);
+  static const Color info = Color(0xFF74B9FF);
 }
 
 enum NeoThemeVariant { green, blue, orange, purple }
@@ -121,18 +138,24 @@ class NeoTheme {
         titleTextStyle: const TextStyle(fontFamily: display, color: ink, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.5)),
       textTheme: const TextTheme(
         displayLarge: TextStyle(fontFamily: display, color: ink, fontSize: 48, fontWeight: FontWeight.w700, letterSpacing: -2, height: 1),
+        displayMedium: TextStyle(fontFamily: display, color: ink, fontSize: 40, fontWeight: FontWeight.w700, letterSpacing: -1.5),
         headlineLarge: TextStyle(fontFamily: display, color: ink, fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -1.5, height: 1.02),
+        headlineMedium: TextStyle(fontFamily: display, color: ink, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -1),
         headlineSmall: TextStyle(fontFamily: display, color: ink, fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -.8),
         titleLarge: TextStyle(fontFamily: display, color: ink, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4),
         titleMedium: TextStyle(fontFamily: display, color: ink, fontSize: 16, fontWeight: FontWeight.w700),
+        titleSmall: TextStyle(fontFamily: display, color: ink, fontSize: 14, fontWeight: FontWeight.w700),
         bodyLarge: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w500, height: 1.4),
         bodyMedium: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w500, height: 1.4),
+        bodySmall: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w500, height: 1.4),
+        labelMedium: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w700),
+        labelSmall: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w700),
         labelLarge: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700),
       ),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: p.surface,
         border: border, enabledBorder: border,
         focusedBorder: border.copyWith(borderSide: BorderSide(color: p.border, width: 3)),
-        errorBorder: border.copyWith(borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.5)),
+        errorBorder: border.copyWith(borderSide: const BorderSide(color: NeoTokens.error, width: 2)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
         backgroundColor: p.primary, foregroundColor: ink, elevation: 0,

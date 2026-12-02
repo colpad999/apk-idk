@@ -12,7 +12,7 @@ import 'support/fake_notification_gateway.dart';
 void main() {
   setUpAll(() async => initializeDateFormatting('id_ID'));
   testWidgets('dashboard and transaction form fit common sizes and landscape', (tester) async {
-    final sizes = [const Size(320, 700), const Size(360, 780), const Size(393, 852), const Size(412, 915), const Size(800, 1100), const Size(700, 320)];
+    final sizes = [const Size(320, 700), const Size(360, 780), const Size(393, 852), const Size(412, 915), const Size(430, 932), const Size(800, 1100), const Size(700, 320)];
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.2;
     addTearDown(tester.view.resetPhysicalSize);

@@ -137,7 +137,11 @@ class NeoProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return ClipRRect(
+    final value = progress.isFinite ? progress.clamp(0, 1).toDouble() : 0.0;
+    return Semantics(
+      label: 'Progres',
+      value: '${(value * 100).round()} persen',
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(5),
       child: SizedBox(
         height: 16,
@@ -146,14 +150,51 @@ class NeoProgressBar extends StatelessWidget {
           AnimatedContainer(
             duration: reduced ? Duration.zero : const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
-            width: constraints.maxWidth * progress.clamp(0, 1).toDouble(),
+            width: constraints.maxWidth * value,
             decoration: BoxDecoration(color: color ?? palette.primary),
           ),
           Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: palette.border, width: 2), borderRadius: BorderRadius.circular(5))))),
         ])),
       ),
+      ),
     );
   }
+}
+
+/// A consistent, accessible loading state for data-backed sections.
+class NeoLoadingState extends StatelessWidget {
+  const NeoLoadingState({this.message = 'Memuat data…', super.key});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => NeoCard(
+    child: Semantics(
+      liveRegion: true,
+      label: message,
+      child: ExcludeSemantics(child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: NeoTokens.space24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: NeoTokens.space12),
+          Text(message, style: Theme.of(context).textTheme.bodyMedium),
+        ]),
+      )),
+    ),
+  );
+}
+
+/// Search uses the same input theme as forms and keeps the label visible.
+class NeoSearchField extends StatelessWidget {
+  const NeoSearchField({required this.onChanged, this.label = 'Cari', super.key});
+  final ValueChanged<String> onChanged;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    onChanged: onChanged,
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: label),
+  );
 }
 
 class NeoActionButton extends StatefulWidget {
