@@ -6,7 +6,7 @@ class NeoCard extends StatelessWidget {
   const NeoCard(
       {required this.child,
       this.color,
-      this.padding = const EdgeInsets.all(16),
+      this.padding = const EdgeInsets.all(NeoTokens.spacing),
       this.shadow = true,
       super.key});
 
@@ -18,17 +18,14 @@ class NeoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    final featured = color != null;
-    final radius = featured
-        ? const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8), bottomLeft: Radius.circular(8), bottomRight: Radius.circular(20))
-        : BorderRadius.circular(8);
+    final radius = BorderRadius.circular(NeoTokens.radius);
     return Container(
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: radius,
-        border: Border.all(color: palette.border, width: 2),
+        border: Border.all(color: palette.border, width: NeoTokens.border),
         boxShadow: shadow
-            ? [BoxShadow(color: palette.shadow, offset: const Offset(4, 4))]
+            ? [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)]
             : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -37,6 +34,41 @@ class NeoCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
+  }
+}
+
+/// Retro window frame. Optional actions must be supplied by the caller;
+/// the three dots are decorative, not nonfunctional controls.
+class NeoWindowCard extends StatelessWidget {
+  const NeoWindowCard({required this.title, required this.child, this.color, this.action, super.key});
+  final String title;
+  final Widget child;
+  final Color? color;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    return NeoCard(padding: EdgeInsets.zero, color: color, child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: p.secondary, border: Border(bottom: BorderSide(color: p.border, width: 2))),
+          child: Row(children: [
+            ExcludeSemantics(child: Row(children: [
+              for (final dot in [NeoTokens.bubblegum, NeoTokens.sunnyYellow, NeoTokens.lime])
+                Container(width: 10, height: 10, margin: const EdgeInsets.only(right: 4),
+                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle, border: Border.all(color: p.border))),
+            ])),
+            const SizedBox(width: 4),
+            Expanded(child: Text(title, style: Theme.of(context).textTheme.titleSmall)),
+            if (action != null) action!,
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.all(NeoTokens.space16), child: child),
+      ],
+    ));
   }
 }
 
@@ -64,12 +96,12 @@ class _NeoButtonState extends State<NeoButton> {
     final pressed = enabled && _pressed;
     return AnimatedContainer(
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 90),
-      transform: Matrix4.translationValues(pressed ? 3 : 0, pressed ? 3 : 0, 0),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6),
+      transform: Matrix4.translationValues(pressed ? 2 : 0, pressed ? 2 : 0, 0),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),
         boxShadow: enabled && !pressed ? [BoxShadow(color: p.shadow, offset: const Offset(3, 3))] : null),
       child: Material(
         color: enabled ? (widget.color ?? p.primary) : p.mutedSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: p.border, width: 2)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.border, width: 2.5)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? widget.onPressed : null,
@@ -97,6 +129,10 @@ class NeoSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
+        Container(width: 4, height: 22,
+          decoration: BoxDecoration(color: NeoPalette.of(context).primary,
+            borderRadius: BorderRadius.circular(2))),
+        const SizedBox(width: 10),
         Expanded(
             child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
         if (trailing != null) trailing!,
@@ -116,11 +152,11 @@ class NeoTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
           color: color ?? palette.highlight,
-          border: Border.all(color: palette.border, width: 2),
+          border: Border.all(color: palette.border, width: NeoTokens.controlBorder),
           borderRadius: BorderRadius.circular(99)),
       child: Text(label,
           style: TextStyle(
-              color: palette.text, fontSize: 10, fontWeight: FontWeight.w900)),
+              color: palette.text, fontSize: 11, fontWeight: FontWeight.w800)),
     );
   }
 }
@@ -135,23 +171,67 @@ class NeoProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return ClipRRect(
+    final value = progress.isFinite ? progress.clamp(0, 1).toDouble() : 0.0;
+    return Semantics(
+      label: 'Progres',
+      value: '${(value * 100).round()} persen',
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(5),
       child: SizedBox(
-        height: 16,
+        height: 14,
         child: LayoutBuilder(builder: (context, constraints) => Stack(children: [
           Positioned.fill(child: ColoredBox(color: palette.mutedSurface)),
           AnimatedContainer(
             duration: reduced ? Duration.zero : const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
-            width: constraints.maxWidth * progress.clamp(0, 1).toDouble(),
+            width: constraints.maxWidth * value,
             decoration: BoxDecoration(color: color ?? palette.primary),
           ),
-          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: palette.border, width: 2), borderRadius: BorderRadius.circular(5))))),
+          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+            border: Border.all(color: palette.border, width: NeoTokens.controlBorder),
+            borderRadius: BorderRadius.circular(5),
+          )))),
         ])),
+      ),
       ),
     );
   }
+}
+
+/// A consistent, accessible loading state for data-backed sections.
+class NeoLoadingState extends StatelessWidget {
+  const NeoLoadingState({this.message = 'Memuat data…', super.key});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => NeoCard(
+    child: Semantics(
+      liveRegion: true,
+      label: message,
+      child: ExcludeSemantics(child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: NeoTokens.space24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: NeoTokens.space12),
+          Text(message, style: Theme.of(context).textTheme.bodyMedium),
+        ]),
+      )),
+    ),
+  );
+}
+
+/// Search uses the same input theme as forms and keeps the label visible.
+class NeoSearchField extends StatelessWidget {
+  const NeoSearchField({required this.onChanged, this.label = 'Cari', super.key});
+  final ValueChanged<String> onChanged;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    onChanged: onChanged,
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: label),
+  );
 }
 
 class NeoActionButton extends StatefulWidget {
@@ -186,7 +266,9 @@ class _NeoActionButtonState extends State<NeoActionButton> {
           onHighlightChanged: (value) => setState(() => _pressed = value),
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(widget.icon, color: palette.text, size: 23),
+              Container(padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(8), border: Border.all(color: palette.border, width: 2)),
+                child: Icon(widget.icon, color: palette.text, size: 21)),
               const SizedBox(height: 7),
               Text(widget.label, textAlign: TextAlign.center, maxLines: 1,
                 style: TextStyle(color: palette.text, fontSize: 10, fontWeight: FontWeight.w800)),
@@ -233,6 +315,100 @@ class NeoProgressRing extends StatelessWidget {
           backgroundColor: palette.text.withValues(alpha: .12), color: color ?? palette.text)),
         Text('${(progress.clamp(0, 1) * 100).round()}%', style: Theme.of(context).textTheme.titleMedium),
       ])),
+    );
+  }
+}
+
+/// Shared, quiet background for transparent Scaffolds.
+class NeoGridBackground extends StatelessWidget {
+  const NeoGridBackground({required this.child, super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: NeoPalette.of(context).background,
+    child: child,
+  );
+}
+
+class NeoIconButton extends StatelessWidget {
+  const NeoIconButton({required this.icon, required this.tooltip, required this.onPressed, this.color, super.key});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final Color? color;
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: p.shadow, offset: const Offset(2, 2))],
+      ),
+      child: IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 21),
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        backgroundColor: color ?? p.mutedSurface,
+        foregroundColor: p.text,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.border, width: NeoTokens.controlBorder)),
+      ),
+      ),
+    );
+  }
+}
+
+/// A native AppBar wrapper; back/navigation actions remain real callbacks.
+class NeoHeader extends StatelessWidget implements PreferredSizeWidget {
+  const NeoHeader({required this.title, this.leading, this.actions = const [], super.key});
+  final String title;
+  final Widget? leading;
+  final List<Widget> actions;
+  @override
+  Size get preferredSize => const Size.fromHeight(64);
+  @override
+  Widget build(BuildContext context) => AppBar(
+    toolbarHeight: 64, centerTitle: true, leadingWidth: 60,
+    leading: leading == null ? null : Padding(padding: const EdgeInsets.only(left: 8, top: 8, bottom: 8), child: leading),
+    title: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1)),
+    actions: [for (final action in actions) Padding(padding: const EdgeInsets.only(right: 5, top: 8, bottom: 8), child: action)],
+  );
+}
+
+class NeoEmptyState extends StatelessWidget {
+  const NeoEmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+    super.key,
+  });
+  final IconData icon;
+  final String title, message, actionLabel;
+  final VoidCallback onAction;
+  @override
+  Widget build(BuildContext context) {
+    final palette = NeoPalette.of(context);
+    return NeoCard(
+      color: palette.highlight,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 34, color: const Color(0xFF171717)),
+        const SizedBox(height: 12),
+        Text(title,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(color: const Color(0xFF171717))),
+        const SizedBox(height: 7),
+        Text(message, style: const TextStyle(color: Color(0xFF171717))),
+        const SizedBox(height: 15),
+        FilledButton.icon(
+            onPressed: onAction,
+            icon: const Icon(Icons.add),
+            label: Text(actionLabel)),
+      ]),
     );
   }
 }

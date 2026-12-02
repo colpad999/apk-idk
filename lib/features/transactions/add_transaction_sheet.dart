@@ -70,6 +70,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
           );
       ref.invalidate(savingsSummaryProvider);
       ref.invalidate(transactionsProvider);
+      ref.invalidate(financialMonthProvider);
       ref.invalidate(weeklyActivityProvider);
       ref.invalidate(incomeSourcesProvider);
       if (_type == TransactionType.expense) ref.invalidate(budgetsProvider);
@@ -121,7 +122,9 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                         .titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 17),
-                SegmentedButton<TransactionType>(
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SegmentedButton<TransactionType>(
                   segments: const [
                     ButtonSegment(
                         value: TransactionType.income,
@@ -161,7 +164,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                       _categoryController.text = 'Uang saku';
                     }
                   }),
-                ),
+                )),
                 const SizedBox(height: 17),
                 TextFormField(
                   controller: _amountController,
@@ -187,6 +190,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                 const SizedBox(height: 12),
                 if (_type == TransactionType.expense)
                   DropdownButtonFormField<String>(
+              isExpanded: true,
                     initialValue:
                         budgetCategories.contains(_categoryController.text)
                             ? _categoryController.text
@@ -223,6 +227,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                         error: (error, stack) =>
                             const Text('Daftar target tidak dapat dimuat.'),
                         data: (goals) => DropdownButtonFormField<int?>(
+              isExpanded: true,
                           initialValue: _goalId,
                           decoration: const InputDecoration(
                               labelText: 'Target (opsional)'),

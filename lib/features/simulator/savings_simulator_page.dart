@@ -105,6 +105,7 @@ class _SavingsSimulatorPageState extends State<SavingsSimulatorPage> {
                       Row(children: [
                         Expanded(
                             child: DropdownButtonFormField<SavingFrequency>(
+              isExpanded: true,
                                 initialValue: _frequency,
                                 decoration: const InputDecoration(
                                     labelText: 'Frekuensi'),

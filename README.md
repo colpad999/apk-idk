@@ -1,6 +1,6 @@
 # Colpad Savings ⚡
 
-Aplikasi Android offline-first untuk mencatat keuangan dan kebiasaan, dibangun dengan Flutter. UI menggunakan Neo-Brutalism bertema terang. Ini belum merupakan Life Tracker lengkap.
+Aplikasi Android offline-first untuk mencatat keuangan dan kebiasaan, dibangun dengan Flutter. UI menggunakan Neo-Brutalism terang dengan pilihan Neo Green, Neo Blue, Neo Orange, dan Neo Purple di menu More. Ini belum merupakan Life Tracker lengkap.
 
 ## Fitur yang tersedia
 
@@ -8,9 +8,19 @@ Aplikasi Android offline-first untuk mencatat keuangan dan kebiasaan, dibangun d
 - Transaksi pemasukan/pengeluaran dan setoran/penarikan tujuan, pilihan tanggal dan konfirmasi; anggaran berdasarkan pengeluaran aktual.
 - Tujuan tabungan dengan foto tersimpan lokal, riwayat alokasi, dan simulasi tabungan.
 - Habit dengan jadwal harian, hari tertentu atau target mingguan, jeda, riwayat kalender per habit, streak dan beberapa pengingat notifikasi biasa.
+- Check-in habit berkali-kali dengan waktu, catatan, edit dan hapus. Check-in terpisah dari status selesai.
+- Counter habit opsional dengan target bulat dan satuan, progres harian, penyesuaian dan riwayat; target yang tercapai diperhitungkan dalam streak. Check-in tetap terpisah.
+- Virtual Money Jar memakai alokasi tujuan yang sama, bukan saldo tambahan.
+- Kalender keuangan berdasarkan seluruh transaksi tiap bulan dan Money Journal lokal untuk catatan.
+- Saving Challenge menggunakan alokasi bersih tujuan selama periode challenge tanpa membuat saldo baru.
+- Pengaturan suara Android dan pengingat per habit.
+- Wishlist lokal dengan harga perkiraan, catatan dan status terbeli; tidak mengubah saldo. Foto wishlist dipilih melalui pemilih sistem dan disimpan sebagai salinan JPEG terkompresi.
+- Kalender aktivitas bulanan untuk habit terjadwal, jurnal dan mood dengan ringkasan mingguan/bulanan.
+- Pencapaian habit berbasis riwayat dan ringkasan mood mingguan/bulanan (bukan diagnosis).
+- Jurnal harian dan mood lokal dengan riwayat, edit dan hapus; bukan diagnosis.
 - Backup/restore JSON tervalidasi termasuk foto tujuan yang tersedia, dan ekspor CSV transaksi (CSV bukan backup penuh).
 
-**Belum tersedia:** alarm yang berbunyi sampai dimatikan, multiple check-in/counter, kalender gabungan, jurnal, mood, achievement, wishlist, dan tantangan. Pengingat habit adalah notifikasi biasa, bukan alarm. Lihat [status alarm](docs/alarm-status.md).
+**Alarm habit (Android):** aktifkan mode alarm di Suara & Pengingat. Notifikasi menyediakan MATIKAN dan SNOOZE 10 menit. Perilaku perangkat dan pembatasan Android belum diuji; lihat [status alarm](docs/alarm-status.md).
 
 ## Teknologi dan struktur
 
@@ -33,8 +43,13 @@ Untuk build release lokal, pastikan Gradle wrapper tersedia (`flutter create` da
 
 ## Backup dan privasi
 
-Backup mencakup transaksi, anggaran, tujuan, habit, penyelesaian, jadwal pengingat, jeda, pengaturan, serta foto tujuan yang tersedia. Foto yang hilang dilaporkan. File divalidasi dan dibatasi 50 MB. Restore hanya diperbolehkan ke database kosong dan dijalankan dalam transaksi; jangan menghapus data aktif untuk melakukan restore tanpa memastikan backup aman. Backup JSON tidak terenkripsi: simpan secara pribadi. CSV hanya berisi ledger, bukan semua data.
+Backup mencakup transaksi, anggaran, tujuan, habit, check-in, counter, wishlist, challenge, money journal, penyelesaian, jadwal pengingat, jeda, jurnal, mood, pengaturan, serta foto tujuan dan wishlist yang tersedia. Foto yang hilang dilaporkan. File divalidasi dan dibatasi 50 MB. Restore hanya diperbolehkan ke database kosong dan dijalankan dalam transaksi; jangan menghapus data aktif untuk melakukan restore tanpa memastikan backup aman. Backup JSON tidak terenkripsi: simpan secara pribadi. CSV hanya berisi ledger, bukan semua data.
 
 ## Izin dan batas Android
 
-Minimum Android 7 (SDK 24), target SDK 36. `POST_NOTIFICATIONS` diperlukan untuk notifikasi pada Android 13+, dan `RECEIVE_BOOT_COMPLETED` untuk menjadwalkan ulang notifikasi setelah reboot. Pengingat bersifat inexact dan dapat ditunda oleh sistem; force-stop dan kebijakan perangkat dapat menghambatnya. Aplikasi tidak meminta izin exact alarm atau full-screen intent karena alarm manual-stop belum diimplementasikan. Foto dipilih melalui photo picker, tanpa izin penyimpanan luas. Uji pada perangkat nyata sebelum distribusi.
+Minimum Android 7 (SDK 24), target SDK 36. `POST_NOTIFICATIONS` diperlukan untuk notifikasi pada Android 13+, dan `RECEIVE_BOOT_COMPLETED` untuk menjadwalkan ulang notifikasi setelah reboot. Pengingat biasa bersifat inexact. Mode alarm dapat memakai izin alarm presisi opsional; tanpa izin ini Android dapat menundanya. Force-stop dan kebijakan perangkat dapat menghambat alarm. Aplikasi tidak meminta full-screen intent. Foto dipilih melalui photo picker, tanpa izin penyimpanan luas. Uji pada perangkat nyata sebelum distribusi.
+
+### Profil, impor, dan riwayat alarm
+Profil lokal menyimpan nama dan catatan opsional dalam pengaturan dan termasuk backup. Import Data membuka pemulihan backup JSON Colpad yang tervalidasi, hanya pada database kosong; impor CSV belum didukung. Riwayat menampilkan 200 peristiwa terakhir dari mode alarm Android sejak fitur ini dipasang (bukan notifikasi biasa). Log tersimpan lokal terpisah, tidak ikut backup dan tidak membuktikan suara terdengar.
+
+Pilihan tema di More → Pengaturan: Neo Green (hijau–kuning), Neo Blue (biru–oranye), Neo Orange (oranye–biru), dan Neo Purple (ungu–hijau). Setiap tema memakai dua warna cerah serta warna netral untuk teks dan latar.

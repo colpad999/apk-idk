@@ -55,15 +55,14 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
           children: [
-            Text('Build Better\nHabits.',
+            Text('Kebiasaan kecil,\nlangkah berarti.',
                 style: Theme.of(context).textTheme.headlineLarge),
             const SizedBox(height: 7),
             Text(DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(today),
                 style: TextStyle(color: palette.muted)),
             const SizedBox(height: 17),
             habits.when(
-              loading: () => const NeoCard(
-                  child: SizedBox(height: 130, child: Center(child: CircularProgressIndicator()))),
+              loading: () => const NeoLoadingState(message: 'Memuat habit…'),
               error: (_, __) => NeoErrorCard(
                   message: 'Habit gagal dimuat. Data lama tetap aman.',
                   onRetry: () => ref.invalidate(habitsProvider)),
@@ -78,7 +77,10 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                       onAction: () => _openEditor(),
                     ),
                     const SizedBox(height: 18),
-                    const NeoSectionTitle('CONTOH UNTUKMU'),
+                    ExpansionTile(
+                      title: const Text('Contoh habit untukmu'),
+                      childrenPadding: const EdgeInsets.only(bottom: NeoTokens.space12),
+                      children: [
                     const SizedBox(height: 9),
                     const Text('Contoh inspirasi—nama bisa diubah sebelum disimpan.', style: TextStyle(fontSize: 12)),
                     for (final group in <String, List<String>>{
@@ -97,6 +99,8 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                           ActionChip(label: Text(example), onPressed: () => _openEditor(null, example)),
                       ]),
                     ],
+                      ],
+                    ),
                   ]);
                 }
                 final active = items.where((habit) => habit.isActive).toList();
@@ -109,7 +113,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                 final visible = _filter == 0 ? active : _filter == 1 ? paused : items;
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   NeoCard(
-                    color: palette.primary,
+                    color: palette.accent,
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('RITME HARI INI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
@@ -199,10 +203,10 @@ class _HabitCard extends ConsumerWidget {
               const SizedBox(height: 9),
               Text(habit.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: palette.muted, fontSize: 12)),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: Row(children: [Text('${stats.streak}', style: Theme.of(context).textTheme.headlineSmall), const SizedBox(width: 6), Expanded(child: Text('${stats.streakUnit} konsisten', style: const TextStyle(fontSize: 11)))])),
-              Text('Minggu ${stats.weekly.label}', style: TextStyle(color: palette.muted, fontSize: 11)),
+              Expanded(child: Text('${stats.streak} ${stats.streakUnit} konsisten', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+              Text('Minggu ${stats.weekly.label}', style: TextStyle(color: palette.muted, fontSize: 12)),
             ]),
             const SizedBox(height: 7),
             NeoProgressBar(progress: stats.weekly.ratio, color: Color(habit.color)),

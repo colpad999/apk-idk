@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../services/backup_service.dart';
+import '../../services/backup_file_reader.dart';
 import '../../services/transaction_csv_service.dart';
 import '../../shared/neo_components.dart';
 import '../../shared/neo_feedback.dart';
@@ -47,7 +48,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
         showNeoMessage(context,
             'Backup tersimpan, tetapi foto untuk ${export.missingPhotoPaths.join(', ')} tidak tersedia dan tidak ikut dicadangkan.');
       } else {
-        showNeoMessage(context, 'Backup tersimpan, termasuk foto target yang tersedia.');
+        showNeoMessage(context, 'Backup tersimpan, termasuk foto target dan wishlist yang tersedia.');
       }
     } catch (error) {
       if (mounted) showNeoMessage(context, friendlyError(error));
@@ -95,7 +96,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       if (file.bytes != null) {
         bytes = file.bytes!;
       } else if (file.path != null) {
-        bytes = await File(file.path!).readAsBytes();
+        bytes = await readBackupFile(File(file.path!));
       } else {
         throw const FormatException('Berkas backup tidak dapat dibaca.');
       }
@@ -104,7 +105,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
         context,
         title: 'Pulihkan backup ini?',
         message:
-            'Restore hanya diterima pada database kosong. Seluruh transaksi, anggaran, target, foto, habit, dan pengingat dalam backup akan dipulihkan. Data yang sudah ada tidak akan ditimpa.',
+            'Restore hanya diterima pada database kosong. Seluruh transaksi, anggaran, target, foto, habit, dan pengingat dalam backup akan dipulihkan. Data dan profil yang sudah ada tidak akan ditimpa.',
         confirmLabel: 'Pulihkan',
       );
       if (!confirmed) return;
@@ -117,14 +118,26 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       ref.invalidate(incomeSourcesProvider);
       ref.invalidate(habitsProvider);
       ref.invalidate(habitNotificationsEnabledProvider);
+      ref.invalidate(neoThemeVariantProvider);
+      ref.invalidate(localProfileProvider);
+      ref.invalidate(financialMonthProvider);
+      ref.invalidate(lifeEntriesProvider);
+      ref.invalidate(wishlistProvider);
+      ref.invalidate(savingChallengesProvider);
+      ref.invalidate(moneyJournalProvider);
+      ref.invalidate(habitCheckinsProvider);
+      ref.invalidate(habitCounterProvider);
+      ref.invalidate(habitCounterHistoryProvider);
+      var reminderWarning = false;
       try {
-        await ref.read(habitNotificationServiceProvider).syncAll();
+        final sync = await ref.read(habitNotificationServiceProvider).syncAll();
+        reminderWarning = sync.permissionDenied;
       } catch (_) {
-        // Data restore succeeded even if this device cannot schedule alarms.
+        reminderWarning = true;
       }
       if (mounted) {
         showNeoMessage(context,
-            'Backup dipulihkan. ${result.photos} foto tersedia${result.missingPhotos > 0 ? '; ${result.missingPhotos} foto ditandai hilang di backup, target tetap dibuat tanpa foto' : ''}.');
+            'Backup dipulihkan. ${result.photos} foto tersedia${result.missingPhotos > 0 ? '; ${result.missingPhotos} foto ditandai hilang di backup, target tetap dibuat tanpa foto' : ''}.${reminderWarning ? ' Jadwal pengingat belum dapat disinkronkan; periksa izin dan sinkronkan ulang.' : ''}');
       }
     } catch (error) {
       if (mounted) showNeoMessage(context, friendlyError(error));
@@ -143,7 +156,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
         children: [
           Text('Data lokal, tetap terjaga.', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
-          Text('Backup JSON tervalidasi berisi catatan keuangan, habit, pengaturan, dan foto target.',
+          Text('Backup JSON tervalidasi berisi catatan keuangan, habit, check-in, counter, wishlist, challenge, money journal, jurnal, mood, pengaturan, dan foto target dan wishlist.',
               style: TextStyle(color: palette.muted)),
           const SizedBox(height: 17),
           NeoCard(
@@ -166,7 +179,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const NeoSectionTitle('PULIHKAN'),
               const SizedBox(height: 8),
-              Text('Hanya untuk database kosong, misalnya instalasi baru. Backup divalidasi sebelum ditulis dan dipulihkan dalam satu transaksi database.',
+              Text('Hanya untuk database kosong tanpa profil tersimpan, misalnya instalasi baru. Backup divalidasi sebelum ditulis dan dipulihkan dalam satu transaksi database.',
                   style: TextStyle(color: palette.muted)),
               const SizedBox(height: 12),
               OutlinedButton.icon(

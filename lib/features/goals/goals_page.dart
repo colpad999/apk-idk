@@ -29,7 +29,11 @@ class GoalsPage extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
         children: [
           Row(children: [
-            Expanded(child: Text('Target tabungan', style: Theme.of(context).textTheme.headlineSmall)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('SAVINGS', style: TextStyle(color: palette.muted, fontWeight: FontWeight.w800, letterSpacing: 1, fontSize: 11)),
+              const SizedBox(height: 4),
+              Text('Target tabungan', style: Theme.of(context).textTheme.headlineSmall),
+            ])),
             IconButton(
                 tooltip: 'Buat target',
                 onPressed: () => _createGoal(context),
@@ -39,7 +43,7 @@ class GoalsPage extends ConsumerWidget {
               style: TextStyle(color: palette.muted)),
           const SizedBox(height: 16),
           goals.when(
-            loading: () => const NeoCard(child: SizedBox(height: 150, child: Center(child: CircularProgressIndicator()))),
+            loading: () => const NeoLoadingState(message: 'Memuat target…'),
             error: (_, __) => NeoErrorCard(onRetry: () => ref.invalidate(savingGoalsProvider)),
             data: (items) {
               if (items.isEmpty) { return NeoEmptyGoals(onCreate: () => _createGoal(context)); }
@@ -54,7 +58,7 @@ class GoalsPage extends ConsumerWidget {
                   onAllocate: () => onAllocate(TransactionType.deposit, goal.id),
                   onWithdraw: () => onAllocate(TransactionType.withdrawal, goal.id)));
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                NeoCard(color: palette.primary, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                NeoCard(color: palette.accent, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('TOTAL TABUNGAN TUJUAN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11)),
                   const SizedBox(height: 6),
                   Text(money(current), style: Theme.of(context).textTheme.headlineLarge),
@@ -84,20 +88,12 @@ class NeoEmptyGoals extends StatelessWidget {
   final VoidCallback onCreate;
   @override
   Widget build(BuildContext context) {
-    final palette = NeoPalette.of(context);
-    return NeoCard(
-      color: palette.highlight,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.flag_outlined, size: 32, color: Color(0xFF171717)),
-        const SizedBox(height: 10),
-        Text('Mulai dengan satu tujuan.',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: const Color(0xFF171717))),
-        const SizedBox(height: 7),
-        const Text('HP, laptop, sepeda, perlengkapan sekolah, atau liburan. Foto boleh ditambahkan nanti.',
-            style: TextStyle(color: Color(0xFF171717))),
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.add), label: const Text('Buat target')),
-      ]),
+    return NeoEmptyState(
+      icon: Icons.flag_outlined,
+      title: 'Mulai dengan satu tujuan.',
+      message: 'HP, laptop, sepeda, perlengkapan sekolah, atau liburan. Foto boleh ditambahkan nanti.',
+      actionLabel: 'Buat target',
+      onAction: onCreate,
     );
   }
 }
@@ -120,7 +116,7 @@ class _GoalTile extends StatelessWidget {
               if (type == TransactionType.deposit) { onAllocate(); } else { onWithdraw(); }
             }))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          GoalCover(path: goal.coverPhotoPath, name: goal.name, height: featured ? 210 : 120),
+          GoalCover(path: goal.coverPhotoPath, name: goal.name, height: featured ? 120 : 90),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,12 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/app_settings_repository.dart';
+import 'theme/neo_theme.dart';
 import '../data/goal_repository.dart';
 import '../data/habit_repository.dart';
+import '../data/habit_checkin_repository.dart';
+import '../data/habit_counter_repository.dart';
+import '../data/life_repository.dart';
 import '../data/planning_repository.dart';
 import '../data/savings_database.dart';
 import '../data/savings_transaction.dart';
 import '../data/transaction_repository.dart';
+import '../data/wishlist_repository.dart';
+import '../data/saving_challenge_repository.dart';
+import '../data/money_journal_repository.dart';
 import '../services/goal_photo_storage.dart';
 import '../services/habit_notification_service.dart';
 
@@ -24,6 +31,7 @@ final goalRepositoryProvider = Provider<GoalRepository>(
     (ref) => GoalRepository(ref.watch(savingsDatabaseProvider)));
 final appSettingsRepositoryProvider = Provider<AppSettingsRepository>(
     (ref) => AppSettingsRepository(ref.watch(savingsDatabaseProvider)));
+final localProfileProvider = FutureProvider<LocalProfile>((ref) => ref.watch(appSettingsRepositoryProvider).profile());
 final habitRepositoryProvider = Provider<HabitRepository>(
     (ref) => HabitRepository(ref.watch(savingsDatabaseProvider)));
 
@@ -95,3 +103,35 @@ final savingsSummaryProvider = FutureProvider<SavingsSummary>(
     (ref) => ref.watch(transactionRepositoryProvider).summary());
 
 final hideBalanceProvider = StateProvider<bool>((ref) => false);
+
+final lifeRepositoryProvider = Provider<LifeRepository>(
+    (ref) => LifeRepository(ref.watch(savingsDatabaseProvider)));
+final lifeEntriesProvider = FutureProvider<List<LifeEntry>>(
+    (ref) => ref.watch(lifeRepositoryProvider).list());
+
+final habitCheckinRepositoryProvider = Provider<HabitCheckinRepository>(
+    (ref) => HabitCheckinRepository(ref.watch(savingsDatabaseProvider)));
+final habitCheckinsProvider = FutureProvider.family<List<HabitCheckin>, int>(
+    (ref, id) => ref.watch(habitCheckinRepositoryProvider).list(id));
+
+final habitCounterRepositoryProvider = Provider<HabitCounterRepository>(
+    (ref) => HabitCounterRepository(ref.watch(savingsDatabaseProvider)));
+final habitCounterProvider = FutureProvider.family<HabitCounter?, int>(
+    (ref, id) => ref.watch(habitCounterRepositoryProvider).get(id));
+final habitCounterHistoryProvider = FutureProvider.family<List<CounterDay>, int>(
+    (ref, id) => ref.watch(habitCounterRepositoryProvider).history(id));
+
+final wishlistRepositoryProvider = Provider<WishlistRepository>((ref) => WishlistRepository(ref.watch(savingsDatabaseProvider)));
+final wishlistProvider = FutureProvider<List<WishlistItem>>((ref) => ref.watch(wishlistRepositoryProvider).list());
+
+final savingChallengeRepositoryProvider = Provider<SavingChallengeRepository>((ref) => SavingChallengeRepository(ref.watch(savingsDatabaseProvider)));
+final savingChallengesProvider = FutureProvider<List<SavingChallenge>>((ref) async {
+  await ref.watch(savingGoalsProvider.future);
+  return ref.watch(savingChallengeRepositoryProvider).list();
+});
+
+final moneyJournalRepositoryProvider = Provider<MoneyJournalRepository>((ref) => MoneyJournalRepository(ref.watch(savingsDatabaseProvider)));
+final moneyJournalProvider = FutureProvider<List<MoneyJournalEntry>>((ref) => ref.watch(moneyJournalRepositoryProvider).list());
+final financialMonthProvider = FutureProvider.family<List<SavingsTransaction>, DateTime>((ref, month) => ref.watch(transactionRepositoryProvider).forMonth(month));
+
+final neoThemeVariantProvider = FutureProvider<NeoThemeVariant>((ref) => ref.watch(appSettingsRepositoryProvider).themeVariant());

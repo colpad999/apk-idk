@@ -7,10 +7,17 @@ import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../core/utils/currency.dart';
 import '../../data/savings_transaction.dart';
+import '../../data/habit.dart';
 import '../../shared/neo_components.dart';
+import '../../shared/neo_feedback.dart';
 import '../../shared/transaction_tile.dart';
 import '../budget/budget_page.dart';
 import '../goals/goals_page.dart';
+import '../goals/goal_editor_page.dart';
+import '../habits/habit_editor_page.dart';
+import '../habits/habit_checkins_page.dart';
+import '../habits/habit_actions.dart';
+import '../settings/profile_page.dart';
 import '../goals/goal_cover.dart';
 import '../backup/backup_page.dart';
 import '../simulator/savings_simulator_page.dart';
@@ -46,41 +53,28 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
     final palette = NeoPalette.of(context);
     final destinations = [
       const _Destination('Home', Icons.home_outlined, Icons.home_rounded),
+      const _Destination('Habit', Icons.checklist_outlined, Icons.checklist_rounded),
       const _Destination('Savings', Icons.flag_outlined, Icons.flag_rounded),
-      const _Destination('Activity', Icons.receipt_long_outlined, Icons.receipt_long_rounded),
-      const _Destination('Statistics', Icons.bar_chart_outlined, Icons.bar_chart_rounded),
       const _Destination('More', Icons.grid_view_outlined, Icons.grid_view_rounded),
     ];
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 18,
-        title: Row(children: [
-          Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                  color: palette.primary,
-                  borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.bolt_rounded, color: palette.text, size: 21)),
-          const SizedBox(width: 9),
-          const Expanded(child: FittedBox(alignment: Alignment.centerLeft, fit: BoxFit.scaleDown, child: Text('COLPAD SAVINGS'))),
-        ]),
+      appBar: NeoHeader(
+        title: 'COLPAD SAVINGS',
+        leading: NeoIconButton(
+          tooltip: 'Buka pusat fitur', icon: Icons.menu_rounded,
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => NavigationCenterPage(openTab: (index) => setState(() => _selectedIndex = index)))),
+        ),
         actions: [
-          IconButton(
-              tooltip: ref.watch(hideBalanceProvider)
-                  ? 'Tampilkan saldo'
-                  : 'Sembunyikan saldo',
-              onPressed: () => ref.read(hideBalanceProvider.notifier).state =
-                  !ref.read(hideBalanceProvider),
-              icon: Icon(ref.watch(hideBalanceProvider)
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined)),
-          IconButton(
-              tooltip: 'Pengingat habit',
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const HabitsPage())),
-              icon: const Icon(Icons.notifications_none_rounded)),
-          const SizedBox(width: 5),
+          NeoIconButton(
+            tooltip: ref.watch(hideBalanceProvider) ? 'Tampilkan saldo' : 'Sembunyikan saldo',
+            icon: ref.watch(hideBalanceProvider) ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            onPressed: () => ref.read(hideBalanceProvider.notifier).state = !ref.read(hideBalanceProvider),
+          ),
+          NeoIconButton(tooltip: 'Pengingat habit', icon: Icons.notifications_none_rounded,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitsPage()))),
+          NeoIconButton(tooltip: 'Pengaturan', icon: Icons.tune_rounded,
+            onPressed: () => setState(() => _selectedIndex = 4)),
         ],
       ),
       body: IndexedStack(index: _selectedIndex, children: [
@@ -103,6 +97,7 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
             onOpenSimulator: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                     builder: (context) => const SavingsSimulatorPage()))),
+        const HabitsPage(),
       ]),
       floatingActionButton: _selectedIndex == 0 || _selectedIndex == 2
           ? FloatingActionButton.extended(
@@ -118,8 +113,8 @@ class _SavingsHomePageState extends ConsumerState<SavingsHomePage> {
           : null,
       bottomNavigationBar: _NeoNavigationBar(
         destinations: destinations,
-        selectedIndex: _selectedIndex,
-        onSelect: (index) => setState(() => _selectedIndex = index),
+        selectedIndex: switch (_selectedIndex) { 0 => 0, 5 => 1, 1 || 2 || 3 => 2, _ => 3 },
+        onSelect: (index) => setState(() => _selectedIndex = [0, 5, 1, 4][index]),
       ),
     );
   }
@@ -145,56 +140,45 @@ class _NeoNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-        padding: const EdgeInsets.fromLTRB(5, 6, 5, 6),
-        decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: palette.border, width: 2),
-            boxShadow: [BoxShadow(color: palette.shadow, offset: const Offset(4, 4))]),
+    return SafeArea(top: false, child: Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 16, 12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border.all(color: palette.border, width: NeoTokens.border),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
         child: Row(children: [
           for (var index = 0; index < destinations.length; index++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Semantics(selected: index == selectedIndex, button: true,
                 child: InkWell(
                   onTap: () => onSelect(index),
                   child: AnimatedContainer(
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 160),
                     curve: Curves.easeOut,
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 1),
                     decoration: BoxDecoration(
-                        color: index == selectedIndex
-                            ? palette.primary
-                            : Colors.transparent,
-                        border: Border.all(color: index == selectedIndex ? palette.border : Colors.transparent, width: 2),
-                        borderRadius: BorderRadius.circular(6),
-                        boxShadow: index == selectedIndex ? [BoxShadow(color: palette.shadow, offset: const Offset(2, 2))] : null),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(
-                          index == selectedIndex
-                              ? destinations[index].selectedIcon
-                              : destinations[index].icon,
-                          size: 20,
-                          color: palette.text),
-                      const SizedBox(height: 3),
-                      Text(destinations[index].label,
-                          maxLines: 1,
-                          style: TextStyle(
-                              color: palette.text,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900)),
+                      color: index == selectedIndex ? palette.primary : Colors.transparent,
+                      border: Border.all(color: index == selectedIndex ? palette.border : Colors.transparent, width: 2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(index == selectedIndex ? destinations[index].selectedIcon : destinations[index].icon, size: 20, color: palette.text),
+                      const SizedBox(height: 2),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(destinations[index].label, maxLines: 1,
+                        style: TextStyle(color: palette.text, fontSize: 11, fontWeight: FontWeight.w800))),
                     ]),
                   ),
                 ),
               ),
-            ),
+            )),
         ]),
       ),
-    );
+    ));
   }
 }
 
@@ -216,6 +200,9 @@ class DashboardPage extends ConsumerWidget {
     final palette = NeoPalette.of(context);
     final dateLabel =
         DateFormat('EEEE, d MMMM', 'id_ID').format(DateTime.now());
+    final profileName = ref.watch(localProfileProvider).valueOrNull?.name.trim();
+    final hour = DateTime.now().hour;
+    final greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -232,15 +219,15 @@ class DashboardPage extends ConsumerWidget {
           children: [
             Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('HALO, PENABUNG ✳', style: TextStyle(color: palette.muted, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
-                const SizedBox(height: 4),
-                Text('Uangmu,\nceritamu.', style: Theme.of(context).textTheme.headlineLarge),
+                Text(greeting.toUpperCase(), style: TextStyle(color: palette.muted, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                const SizedBox(height: 8),
+                Text(profileName == null || profileName.isEmpty ? 'Halo, Penabung!' : 'Halo, $profileName!', style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 6),
-                Text(dateLabel, style: TextStyle(color: palette.muted)),
+                Text(dateLabel, style: TextStyle(color: palette.text, fontWeight: FontWeight.w700)),
               ])),
-              Container(width: 58, height: 58, decoration: BoxDecoration(color: palette.accent, borderRadius: const BorderRadius.only(topLeft: Radius.circular(32), topRight: Radius.circular(32), bottomLeft: Radius.circular(32), bottomRight: Radius.circular(8))), child: Icon(Icons.person_outline_rounded, color: palette.text, size: 30)),
+              NeoIconButton(tooltip: 'Buka profil', icon: Icons.person_outline_rounded, color: palette.primary, onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()))),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             summary.when(
               loading: () => const NeoCard(
                   child: SizedBox(
@@ -255,43 +242,54 @@ class DashboardPage extends ConsumerWidget {
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
               data: (value) => Row(children: [
-                Expanded(child: NeoCard(color: palette.highlight, padding: const EdgeInsets.all(12), child: _HeroMetric(label: 'PEMASUKAN', value: hidden ? '••••' : formatRupiah(value.totalIncome), icon: Icons.south_west_rounded))),
+                Expanded(child: NeoCard(padding: const EdgeInsets.all(12), child: _HeroMetric(label: 'PEMASUKAN', value: hidden ? '••••' : formatRupiah(value.totalIncome), icon: Icons.south_west_rounded))),
                 const SizedBox(width: 12),
-                Expanded(child: NeoCard(color: palette.secondary, padding: const EdgeInsets.all(12), child: _HeroMetric(label: 'PENGELUARAN', value: hidden ? '••••' : formatRupiah(value.totalExpense), icon: Icons.north_east_rounded))),
+                Expanded(child: NeoCard(padding: const EdgeInsets.all(12), child: _HeroMetric(label: 'PENGELUARAN', value: hidden ? '••••' : formatRupiah(value.totalExpense), icon: Icons.north_east_rounded))),
               ]),
             ),
+            const SizedBox(height: 24),
+            const NeoSectionTitle('HABIT × SAVING'),
+            const SizedBox(height: 10),
+            _BalancedOverview(
+              habits: ref.watch(habitsProvider), summary: summary, goals: goals,
+              hidden: hidden, onHabit: () => onOpenTab(5), onSaving: () => onOpenTab(1),
+            ),
+            const SizedBox(height: 20),
+            NeoCard(shadow: false, color: palette.highlight, child: Row(children: [
+              Icon(Icons.phone_android_rounded, color: palette.text),
+              const SizedBox(width: 10),
+              const Expanded(child: Text('Data tersimpan di perangkat. File backup tidak terenkripsi; simpan secara pribadi.', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12))),
+            ])),
             const SizedBox(height: 20),
             const NeoSectionTitle('AKSI CEPAT'),
             const SizedBox(height: 9),
-            Row(children: [
-              Expanded(
-                  child: NeoActionButton(
-                      icon: Icons.south_west_rounded,
-                      label: 'Pemasukan',
-                      onPressed: () => onAdd(type: TransactionType.income),
-                      color: palette.primary)),
-              const SizedBox(width: 7),
-              Expanded(
-                  child: NeoActionButton(
-                      icon: Icons.north_east_rounded,
-                      label: 'Pengeluaran',
-                      onPressed: () => onAdd(type: TransactionType.expense),
-                      color: palette.secondary)),
-              const SizedBox(width: 7),
-              Expanded(
-                  child: NeoActionButton(
-                      icon: Icons.flag_outlined,
-                      label: 'Target',
-                      onPressed: () => onOpenTab(1),
-                      color: palette.accent)),
-              const SizedBox(width: 7),
-              Expanded(
-                  child: NeoActionButton(
-                      icon: Icons.pie_chart_outline,
-                      label: 'Anggaran',
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: const Text('BUDGET PLANNER')), body: const BudgetPage()))),
-                      color: palette.highlight)),
-            ]),
+            LayoutBuilder(builder: (context, constraints) {
+              final columns = constraints.maxWidth < 320 ? 1 : 2;
+              final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+              final actions = [
+                (Icons.south_west_rounded, 'Pemasukan', () => onAdd(type: TransactionType.income)),
+                (Icons.north_east_rounded, 'Pengeluaran', () => onAdd(type: TransactionType.expense)),
+                (Icons.checklist_rounded, 'Tambah habit', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitEditorPage()))),
+                (Icons.flag_outlined, 'Tambah tujuan', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GoalEditorPage()))),
+              ];
+              return Wrap(spacing: 10, runSpacing: 10, children: [
+                for (final action in actions)
+                  SizedBox(width: width, child: NeoActionButton(icon: action.$1, label: action.$2, onPressed: action.$3, color: palette.surface)),
+              ]);
+            }),
+            const SizedBox(height: 20),
+            NeoSectionTitle('AKTIVITAS KEUANGAN',
+                trailing: NeoTag('7 HARI', color: palette.accent)),
+            const SizedBox(height: 9),
+            weekly.when(
+              loading: () => const NeoCard(
+                  child: SizedBox(
+                      height: 175,
+                      child: Center(child: CircularProgressIndicator()))),
+              error: (error, stack) => _InlineError(
+                  onRetry: () => ref.invalidate(weeklyActivityProvider)),
+              data: (value) => _WeeklyCard(activity: value, hidden: hidden),
+            ),
             const SizedBox(height: 20),
             NeoSectionTitle('TARGET PRIORITAS',
                 trailing: TextButton(
@@ -316,7 +314,7 @@ class DashboardPage extends ConsumerWidget {
                             child: const Text('Buat'))
                       ]))
                   : SizedBox(
-                      height: 355 + (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2) * 100,
+                      height: 305 + (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2) * 160,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: items.length,
@@ -330,18 +328,79 @@ class DashboardPage extends ConsumerWidget {
                     )
             ),
             const SizedBox(height: 20),
-            NeoSectionTitle('RINGKASAN MINGGUAN',
-                trailing: NeoTag('7 HARI', color: palette.accent)),
-            const SizedBox(height: 9),
-            weekly.when(
-              loading: () => const NeoCard(
-                  child: SizedBox(
-                      height: 175,
-                      child: Center(child: CircularProgressIndicator()))),
-              error: (error, stack) => _InlineError(
-                  onRetry: () => ref.invalidate(weeklyActivityProvider)),
-              data: (value) => _WeeklyCard(activity: value, hidden: hidden),
+            NeoSectionTitle('HABIT HARI INI', trailing: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitsPage())), child: const Text('Buka'))),
+            const SizedBox(height: 8),
+            ref.watch(habitsProvider).when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, __) => NeoErrorCard(onRetry: () => ref.invalidate(habitsProvider)),
+              data: (habits) {
+                final today = DateTime.now();
+                final scheduled = habits.where((habit) => habit.isActive && habit.isOpportunity(today)).toList();
+                final done = scheduled.where((habit) => habit.isComplete(today)).length;
+                final active = habits.where((habit) => habit.isActive).length;
+                return NeoCard(color: palette.highlight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(scheduled.isEmpty ? 'Tidak ada jadwal habit hari ini.' : '$done / ${scheduled.length} habit selesai hari ini', style: const TextStyle(fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 10),
+                  NeoProgressBar(progress: scheduled.isEmpty ? 0 : done / scheduled.length),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    NeoTag('$active AKTIF', color: palette.surface),
+                    NeoTag('${scheduled.length - done} BELUM SELESAI', color: palette.surface),
+                    NeoTag('$done SELESAI', color: palette.surface),
+                  ]),
+                  if (scheduled.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    for (final habit in scheduled.take(2))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: IconButton(
+                          tooltip: habit.isComplete(today) ? 'Batalkan selesai ${habit.name}' : 'Tandai selesai ${habit.name}',
+                          icon: Icon(habit.isComplete(today) ? Icons.check_circle_outline : Icons.circle_outlined),
+                          onPressed: () => toggleHabitCompletion(context, ref, habit, today),
+                        ),
+                        title: Text(habit.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(habit.isComplete(today) ? 'Selesai' : 'Belum selesai'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HabitCheckinsPage(habitId: habit.id, habitName: habit.name))),
+                      ),
+                    const Text('Tombol lingkaran mencatat selesai; ketuk nama untuk check-in. Check-in tidak otomatis menandai selesai.', style: TextStyle(fontSize: 11)),
+                  ],
+                ]));
+              },
             ),
+            const SizedBox(height: 20),
+            NeoSectionTitle('TRANSAKSI TERBARU',
+                trailing: TextButton(
+                    onPressed: () => onOpenTab(2),
+                    child: const Text('Lihat semua'))),
+            const SizedBox(height: 8),
+            transactions.when(
+              loading: () => const NeoCard(child: LinearProgressIndicator()),
+              error: (error, stack) => _InlineError(
+                  onRetry: () => ref.invalidate(transactionsProvider)),
+              data: (items) => items.isEmpty
+                  ? NeoCard(
+                      color: palette.highlight,
+                      child: const Text(
+                          'Belum ada transaksi. Catat pemasukan atau pengeluaran pertama.',
+                          style: TextStyle(fontWeight: FontWeight.w800)))
+                  : Column(children: [
+                      for (final item in items.take(4))
+                        Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: NeoCard(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 2),
+                                child: TransactionTile(
+                                    transaction: item, hidden: hidden)))
+                    ]),
+            ),
+            const SizedBox(height: 14),
+            NeoCard(shadow: false, padding: EdgeInsets.zero, child: ExpansionTile(
+              title: const Text('Ringkasan keuangan lain', style: TextStyle(fontWeight: FontWeight.w900)),
+              subtitle: const Text('Mingguan, pemasukan, dan anggaran'),
+              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+              children: [
             const SizedBox(height: 20),
             NeoSectionTitle('SUMBER PEMASUKAN',
                 trailing: NeoTag('BULAN INI', color: palette.primary)),
@@ -390,63 +449,73 @@ class DashboardPage extends ConsumerWidget {
                 ]));
               },
             ),
-            const SizedBox(height: 20),
-            NeoSectionTitle('HABIT HARI INI', trailing: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitsPage())), child: const Text('Buka'))),
-            const SizedBox(height: 8),
-            ref.watch(habitsProvider).when(
-              loading: () => const LinearProgressIndicator(),
-              error: (_, __) => NeoErrorCard(onRetry: () => ref.invalidate(habitsProvider)),
-              data: (habits) {
-                final today = DateTime.now();
-                final scheduled = habits.where((habit) => habit.isActive && habit.isOpportunity(today)).toList();
-                final done = scheduled.where((habit) => habit.isComplete(today)).length;
-                final active = habits.where((habit) => habit.isActive).length;
-                return NeoCard(color: palette.highlight, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(scheduled.isEmpty ? 'Tidak ada jadwal habit hari ini.' : '$done / ${scheduled.length} habit selesai hari ini', style: const TextStyle(fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 10),
-                  NeoProgressBar(progress: scheduled.isEmpty ? 0 : done / scheduled.length),
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    NeoTag('$active AKTIF', color: palette.surface),
-                    NeoTag('${scheduled.length - done} BELUM SELESAI', color: palette.surface),
-                    NeoTag('$done SELESAI', color: palette.surface),
-                  ]),
-                ]));
-              },
-            ),
-            const SizedBox(height: 20),
-            NeoSectionTitle('TRANSAKSI TERBARU',
-                trailing: TextButton(
-                    onPressed: () => onOpenTab(2),
-                    child: const Text('Lihat semua'))),
-            const SizedBox(height: 8),
-            transactions.when(
-              loading: () => const NeoCard(child: LinearProgressIndicator()),
-              error: (error, stack) => _InlineError(
-                  onRetry: () => ref.invalidate(transactionsProvider)),
-              data: (items) => items.isEmpty
-                  ? NeoCard(
-                      color: palette.highlight,
-                      child: const Text(
-                          'Belum ada transaksi. Catat pemasukan atau pengeluaran pertama.',
-                          style: TextStyle(fontWeight: FontWeight.w800)))
-                  : Column(children: [
-                      for (final item in items.take(4))
-                        Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: NeoCard(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 9, vertical: 2),
-                                child: TransactionTile(
-                                    transaction: item, hidden: hidden)))
-                    ]),
-            ),
+              ],
+            )),
             const SizedBox(height: 9),
             Text(
                 'Catatan offline di perangkat ini; bukan saldo rekening atau layanan pembayaran.',
                 style: TextStyle(color: palette.muted, fontSize: 11)),
           ]),
     );
+  }
+}
+
+/// Both pillars use identical visual hierarchy and independently loaded data.
+class _BalancedOverview extends StatelessWidget {
+  const _BalancedOverview({required this.habits, required this.summary, required this.goals,
+    required this.hidden, required this.onHabit, required this.onSaving});
+  final AsyncValue<List<Habit>> habits;
+  final AsyncValue<SavingsSummary> summary;
+  final AsyncValue<List<SavingGoal>> goals;
+  final bool hidden;
+  final VoidCallback onHabit, onSaving;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    final today = DateTime.now();
+    final habitText = habits.when(
+      loading: () => 'Memuat…', error: (_, __) => 'Habit belum dapat dimuat',
+      data: (items) {
+        final scheduled = items.where((h) => h.isActive && h.isOpportunity(today)).toList();
+        final done = scheduled.where((h) => h.isComplete(today)).length;
+        return '$done / ${scheduled.length} selesai hari ini';
+      });
+    final moneyText = summary.when(
+      loading: () => 'Memuat…', error: (_, __) => 'Saldo belum dapat dimuat',
+      data: (value) => hidden ? '••••••' : formatRupiah(value.totalAssets));
+    final goalText = goals.when(
+      loading: () => 'Memuat tujuan…', error: (_, __) => 'Tujuan belum dapat dimuat',
+      data: (items) => '${items.where((g) => g.progress >= 1).length} / ${items.length} tujuan tercapai');
+    final habitProgress = habits.valueOrNull == null ? null : () {
+      final scheduled = habits.valueOrNull!.where((h) => h.isActive && h.isOpportunity(today)).toList();
+      return scheduled.isEmpty ? 0.0 : scheduled.where((h) => h.isComplete(today)).length / scheduled.length;
+    }();
+    final goalProgress = goals.valueOrNull == null ? null : () {
+      final items = goals.valueOrNull!;
+      final target = items.fold<int>(0, (sum, goal) => sum + goal.targetAmount);
+      final allocated = items.fold<int>(0, (sum, goal) => sum + goal.allocatedAmount);
+      return target == 0 ? 0.0 : allocated / target;
+    }();
+    Widget tile(String title, String value, String detail, IconData icon, Color color, double? progress, VoidCallback onTap) =>
+      NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(NeoTokens.controlRadius)), child: Icon(icon, color: p.text)), const SizedBox(width: 8), Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium))]),
+        const SizedBox(height: 10),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4), Text(detail, style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 10),
+        if (progress == null) const LinearProgressIndicator() else NeoProgressBar(progress: progress, color: color),
+        const SizedBox(height: 6),
+        TextButton(onPressed: onTap, child: const Text('Lihat semua')),
+      ]));
+    return LayoutBuilder(builder: (context, constraints) {
+      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.primary, habitProgress, onHabit);
+      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.secondary, goalProgress, onSaving);
+      if (constraints.maxWidth < 600) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: h), const SizedBox(width: 12), Expanded(child: s)]);
+    });
   }
 }
 
@@ -459,9 +528,9 @@ class _HeroBalance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return NeoCard(
-      color: palette.primary,
-      padding: const EdgeInsets.all(19),
+    return NeoWindowCard(
+      title: 'RINGKASAN KEUANGAN',
+      color: palette.surface,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
@@ -471,7 +540,7 @@ class _HeroBalance extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                       fontSize: 12,
                       letterSpacing: .6))),
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: palette.highlight, shape: BoxShape.circle, border: Border.all(color: palette.text, width: 1.3)), child: const Icon(Icons.bolt_rounded, size: 25))
+          Container(width: 42, height: 42, decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle, border: Border.all(color: palette.text, width: 2)), child: const Icon(Icons.bolt_rounded, size: 25))
         ]),
         const SizedBox(height: 7),
         TweenAnimationBuilder<double>(
@@ -485,7 +554,7 @@ class _HeroBalance extends StatelessWidget {
               style: Theme.of(context).textTheme.displayLarge)),
         ),
         const SizedBox(height: 14),
-        Container(height: 2, color: palette.border),
+        Container(height: 1, color: palette.text.withValues(alpha: .15)),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
@@ -642,7 +711,7 @@ class _GoalPreview extends StatelessWidget {
       padding: EdgeInsets.zero,
       color: NeoPalette.of(context).surface,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        GoalCover(path: goal.coverPhotoPath, name: goal.name, height: 100),
+        GoalCover(path: goal.coverPhotoPath, name: goal.name, height: 64),
         Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -715,10 +784,6 @@ class _SettingsPage extends ConsumerWidget {
           const SizedBox(height: 6),
           Text('Semua alat untuk uang dan kebiasaanmu.', style: TextStyle(color: palette.muted)),
           const SizedBox(height: 16),
-          NeoCard(color: palette.accent, child: ListTile(contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.pie_chart_outline), title: const Text('Budget Planner'),
-            subtitle: const Text('Anggaran bulanan'), trailing: const Icon(Icons.arrow_forward), onTap: onOpenBudget)),
-          const SizedBox(height: 13),
           Text('Pengaturan', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 14),
           NeoCard(
@@ -733,49 +798,59 @@ class _SettingsPage extends ConsumerWidget {
           ])),
           const SizedBox(height: 13),
           NeoCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('TEMA WARNA', style: TextStyle(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 8),
+              ref.watch(neoThemeVariantProvider).when(
+                loading: () => const LinearProgressIndicator(),
+                error: (_, __) => TextButton(onPressed: () => ref.invalidate(neoThemeVariantProvider), child: const Text('Coba muat tema lagi')),
+                data: (selected) => Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final variant in NeoThemeVariant.values)
+                    ChoiceChip(
+                      label: Text(variant.label),
+                      selected: selected == variant,
+                      avatar: Row(mainAxisSize: MainAxisSize.min, children: [
+                        for (final color in [NeoPalette.forVariant(variant).primary, NeoPalette.forVariant(variant).secondary])
+                          Container(width: 9, height: 18, decoration: BoxDecoration(color: color, border: Border.all(color: palette.border))),
+                      ]),
+                      onSelected: (_) async {
+                        try {
+                          await ref.read(appSettingsRepositoryProvider).setThemeVariant(variant);
+                          ref.invalidate(neoThemeVariantProvider);
+                        } catch (_) {
+                          if (context.mounted) { showNeoMessage(context, 'Tema belum dapat disimpan. Coba lagi.'); }
+                        }
+                      },
+                    ),
+                ]),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 13),
+          Text('Alat pilihan', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 10),
+          NeoCard(padding: EdgeInsets.zero, shadow: false, child: Column(children: [
+            ListTile(leading: const Icon(Icons.pie_chart_outline), title: const Text('Budget Planner'), subtitle: const Text('Anggaran bulanan'), trailing: const Icon(Icons.chevron_right), onTap: onOpenBudget),
+            const Divider(height: 1),
+            ListTile(leading: const Icon(Icons.receipt_long_outlined), title: const Text('Riwayat transaksi'), subtitle: const Text('Pemasukan dan pengeluaran'), trailing: const Icon(Icons.chevron_right), onTap: onOpenActivity),
+            const Divider(height: 1),
+            ListTile(leading: const Icon(Icons.calculate_outlined), title: const Text('Simulasi tabungan'), subtitle: const Text('Rencanakan target'), trailing: const Icon(Icons.chevron_right), onTap: onOpenSimulator),
+            const Divider(height: 1),
+            ListTile(leading: const Icon(Icons.checklist_rounded), title: const Text('Habit tracker'), subtitle: const Text('Kebiasaan dan pengingat'), trailing: const Icon(Icons.chevron_right), onTap: onOpenHabits),
+            const Divider(height: 1),
+            ListTile(leading: const Icon(Icons.backup_outlined), title: const Text('Backup & restore'), subtitle: const Text('Kelola data dan foto'), trailing: const Icon(Icons.chevron_right), onTap: onOpenBackup),
+          ])),
+          const SizedBox(height: 24),
+          NeoCard(
               color: palette.highlight,
               child: const Text(
                   'Colpad Savings adalah pencatat lokal. Aplikasi tidak menyimpan uang dan tidak terhubung ke rekening bank.',
                   style: TextStyle(fontWeight: FontWeight.w800))),
           const SizedBox(height: 13),
-          NeoCard(
-              child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.receipt_long_outlined),
-                  title: const Text('Riwayat transaksi'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: onOpenActivity)),
-          const SizedBox(height: 13),
-          NeoCard(
-              child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.calculate_outlined),
-                  title: const Text('Simulasi tabungan'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: onOpenSimulator)),
-          const SizedBox(height: 13),
-          NeoCard(
-              child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.checklist_rounded),
-                  title: const Text('Habit tracker'),
-                  subtitle: const Text('Kebiasaan dan pengingat sehari-hari'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: onOpenHabits)),
-          const SizedBox(height: 13),
-          NeoCard(
-              child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.backup_outlined),
-                  title: const Text('Backup & restore'),
-                  subtitle: const Text('Catatan keuangan, habit, dan foto target'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: onOpenBackup)),
-          const SizedBox(height: 13),
           NeoCard(shadow: false, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('BELUM TERSEDIA', style: TextStyle(fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
-            Text('Saving Challenge, Virtual Money Jar, Wishlist, Financial Calendar, Money Journal, dan Recurring Expenses belum diimplementasikan.', style: TextStyle(color: palette.muted, fontSize: 12)),
+            Text('Recurring Expenses belum diimplementasikan. Mode alarm tersedia di Sound Settings.', style: TextStyle(color: palette.muted, fontSize: 12)),
           ])),
           const SizedBox(height: 13),
           Text('By Colpad ⚡',

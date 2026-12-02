@@ -6,9 +6,25 @@ import 'package:apk_idk/data/savings_transaction.dart';
 import 'package:apk_idk/data/transaction_repository.dart';
 import 'package:apk_idk/services/transaction_csv_service.dart';
 import 'package:drift/native.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('neutralizes leading control characters and padded formulas', () async {
+    final database = SavingsDatabase.forTesting(NativeDatabase.memory());
+    try {
+      final ledger = TransactionRepository(database);
+      for (final note in ['\t123', '\r123', '\n123', '  =1+1']) {
+        await ledger.add(type: TransactionType.income, amount: 1, category: 'Saku', createdAt: DateTime(2026));
+        // Legacy data may contain whitespace that current entry forms trim.
+        await database.customUpdate('UPDATE savings_transactions SET note = ? WHERE id = (SELECT MAX(id) FROM savings_transactions)', variables: [Variable.withString(note)]);
+      }
+      final csv = utf8.decode(await TransactionCsvService(database).export());
+      for (final note in ["'\t123", "'\r123", "'\n123", "'  =1+1"]) {
+        expect(csv, contains('"$note"'));
+      }
+    } finally { await database.close(); }
+  });
   test('exports all transactions, allocation metadata and safe escaped text', () async {
     final database = SavingsDatabase.forTesting(NativeDatabase.memory());
     try {
