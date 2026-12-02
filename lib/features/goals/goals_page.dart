@@ -32,7 +32,7 @@ class GoalsPage extends ConsumerWidget {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('SAVINGS', style: TextStyle(color: palette.muted, fontWeight: FontWeight.w800, letterSpacing: 1, fontSize: 11)),
               const SizedBox(height: 4),
-              Text('Tujuanmu, selangkah lebih dekat.', style: Theme.of(context).textTheme.headlineSmall),
+              Text('Target tabungan', style: Theme.of(context).textTheme.headlineSmall),
             ])),
             IconButton(
                 tooltip: 'Buat target',
