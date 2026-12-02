@@ -23,9 +23,9 @@ class NeoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: radius,
-        border: Border.all(color: palette.border, width: NeoTokens.border),
+        border: Border.all(color: palette.text.withValues(alpha: .09)),
         boxShadow: shadow
-            ? [BoxShadow(color: palette.shadow, offset: NeoTokens.shadow)]
+            ? [BoxShadow(color: palette.text.withValues(alpha: .05), blurRadius: 16, offset: const Offset(0, 5))]
             : null,
       ),
       clipBehavior: Clip.antiAlias,
@@ -94,11 +94,10 @@ class NeoSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        Container(width: 24, height: 12,
+        Container(width: 4, height: 22,
           decoration: BoxDecoration(color: NeoPalette.of(context).primary,
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: NeoPalette.of(context).border, width: 2))),
-        const SizedBox(width: 8),
+            borderRadius: BorderRadius.circular(2))),
+        const SizedBox(width: 10),
         Expanded(
             child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
         if (trailing != null) trailing!,
@@ -118,11 +117,10 @@ class NeoTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
           color: color ?? palette.highlight,
-          border: Border.all(color: palette.border, width: 2),
           borderRadius: BorderRadius.circular(99)),
       child: Text(label,
           style: TextStyle(
-              color: palette.text, fontSize: 10, fontWeight: FontWeight.w900)),
+              color: palette.text, fontSize: 11, fontWeight: FontWeight.w800)),
     );
   }
 }
@@ -144,7 +142,7 @@ class NeoProgressBar extends StatelessWidget {
       child: ClipRRect(
       borderRadius: BorderRadius.circular(5),
       child: SizedBox(
-        height: 16,
+        height: 10,
         child: LayoutBuilder(builder: (context, constraints) => Stack(children: [
           Positioned.fill(child: ColoredBox(color: palette.mutedSurface)),
           AnimatedContainer(
@@ -153,7 +151,6 @@ class NeoProgressBar extends StatelessWidget {
             width: constraints.maxWidth * value,
             decoration: BoxDecoration(color: color ?? palette.primary),
           ),
-          Positioned.fill(child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: palette.border, width: 2), borderRadius: BorderRadius.circular(5))))),
         ])),
       ),
       ),
@@ -282,36 +279,15 @@ class NeoProgressRing extends StatelessWidget {
   }
 }
 
-/// Fixed, decorative background shared by every transparent Scaffold.
+/// Shared, quiet background for transparent Scaffolds.
 class NeoGridBackground extends StatelessWidget {
   const NeoGridBackground({required this.child, super.key});
   final Widget child;
   @override
-  Widget build(BuildContext context) {
-    final p = NeoPalette.of(context);
-    return ColoredBox(color: p.background, child: Stack(fit: StackFit.expand, children: [
-      RepaintBoundary(child: CustomPaint(painter: _GridPainter(p.mutedSurface))),
-      child,
-    ]));
-  }
-}
-
-class _GridPainter extends CustomPainter {
-  const _GridPainter(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..strokeWidth = 0.7;
-    const spacing = 28.0;
-    for (var x = 0.0; x < size.width; x += spacing) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (var y = 0.0; y < size.height; y += spacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-  @override
-  bool shouldRepaint(covariant _GridPainter oldDelegate) => oldDelegate.color != color;
+  Widget build(BuildContext context) => ColoredBox(
+    color: NeoPalette.of(context).background,
+    child: child,
+  );
 }
 
 class NeoIconButton extends StatelessWidget {
@@ -329,9 +305,9 @@ class NeoIconButton extends StatelessWidget {
       icon: Icon(icon, size: 21),
       style: IconButton.styleFrom(
         minimumSize: const Size(48, 48),
-        backgroundColor: color ?? p.secondary,
+        backgroundColor: color ?? p.mutedSurface,
         foregroundColor: p.text,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9), side: BorderSide(color: p.border, width: 2.5)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

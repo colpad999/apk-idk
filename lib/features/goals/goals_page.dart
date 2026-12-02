@@ -29,7 +29,11 @@ class GoalsPage extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
         children: [
           Row(children: [
-            Expanded(child: Text('Target tabungan', style: Theme.of(context).textTheme.headlineSmall)),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('SAVINGS', style: TextStyle(color: palette.muted, fontWeight: FontWeight.w800, letterSpacing: 1, fontSize: 11)),
+              const SizedBox(height: 4),
+              Text('Tujuanmu, selangkah lebih dekat.', style: Theme.of(context).textTheme.headlineSmall),
+            ])),
             IconButton(
                 tooltip: 'Buat target',
                 onPressed: () => _createGoal(context),
@@ -54,7 +58,7 @@ class GoalsPage extends ConsumerWidget {
                   onAllocate: () => onAllocate(TransactionType.deposit, goal.id),
                   onWithdraw: () => onAllocate(TransactionType.withdrawal, goal.id)));
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                NeoCard(color: palette.primary, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                NeoCard(color: palette.accent, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('TOTAL TABUNGAN TUJUAN', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11)),
                   const SizedBox(height: 6),
                   Text(money(current), style: Theme.of(context).textTheme.headlineLarge),
@@ -112,7 +116,7 @@ class _GoalTile extends StatelessWidget {
               if (type == TransactionType.deposit) { onAllocate(); } else { onWithdraw(); }
             }))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          GoalCover(path: goal.coverPhotoPath, name: goal.name, height: featured ? 210 : 120),
+          GoalCover(path: goal.coverPhotoPath, name: goal.name, height: featured ? 120 : 90),
           Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

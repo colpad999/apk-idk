@@ -15,8 +15,8 @@ abstract final class NeoTokens {
   static const double spacingSmall = space8;
   static const double spacing = space16;
   static const double spacingLarge = space24;
-  static const double radius = 8;
-  static const double controlRadius = 6;
+  static const double radius = 14;
+  static const double controlRadius = 10;
   static const double chipRadius = 99;
   static const double dialogRadius = 8;
   static const double minimumTouchTarget = 48;
@@ -76,7 +76,7 @@ class NeoPalette {
     mutedSurface: Color(0xFFFFE8A8),
   );
   static const green = NeoPalette(
-    background: Color(0xFFE7F9F0), surface: Color(0xFFFFFFFF),
+    background: Color(0xFFF3F8F5), surface: Color(0xFFFFFFFF),
     primary: Color(0xFF60EFA6), secondary: Color(0xFFFFE876),
     accent: Color(0xFFC4F4DE), highlight: Color(0xFFFFF3B3),
     text: Color(0xFF162621), border: Color(0xFF162621), shadow: Color(0xFF162621),
@@ -121,7 +121,7 @@ class NeoTheme {
           onPrimary: ink, onSecondary: ink, onSurface: ink);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(NeoTokens.controlRadius),
-      borderSide: BorderSide(color: p.border, width: NeoTokens.border),
+      borderSide: BorderSide(color: p.text.withValues(alpha: .22), width: 1),
     );
     const display = 'SpaceGrotesk';
     return ThemeData(
@@ -131,9 +131,9 @@ class NeoTheme {
       fontFamily: 'Manrope',
       colorScheme: scheme,
       scaffoldBackgroundColor: Colors.transparent,
-      appBarTheme: AppBarTheme(backgroundColor: p.surface, foregroundColor: ink,
+      appBarTheme: AppBarTheme(backgroundColor: p.background, foregroundColor: ink,
         centerTitle: true, systemOverlayStyle: SystemUiOverlayStyle.dark,
-        shape: Border(bottom: BorderSide(color: p.border, width: 2.5)),
+        shape: Border(bottom: BorderSide(color: p.text.withValues(alpha: .08))),
         elevation: 0, scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(fontFamily: display, color: ink, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.5)),
       textTheme: const TextTheme(
@@ -154,16 +154,16 @@ class NeoTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: p.surface,
         border: border, enabledBorder: border,
-        focusedBorder: border.copyWith(borderSide: BorderSide(color: p.border, width: 3)),
+        focusedBorder: border.copyWith(borderSide: BorderSide(color: p.text, width: 1.5)),
         errorBorder: border.copyWith(borderSide: const BorderSide(color: NeoTokens.error, width: 2)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
       filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
         backgroundColor: p.primary, foregroundColor: ink, elevation: 0,
         minimumSize: const Size(48, 48), textStyle: const TextStyle(fontWeight: FontWeight.w800),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: p.border, width: 2)))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.text, width: 1)))),
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: ink, minimumSize: const Size(48, 48),
-        side: BorderSide(color: p.border, width: 2),
+        side: BorderSide(color: p.text.withValues(alpha: .3)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(NeoTokens.radius)),
         textStyle: const TextStyle(fontWeight: FontWeight.w700))),
       checkboxTheme: CheckboxThemeData(

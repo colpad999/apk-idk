@@ -76,20 +76,15 @@ class _NavigationCenterPageState extends State<NavigationCenterPage> {
         if (filtered.isEmpty) const NeoCard(child: Text('Fitur tidak ditemukan.')),
         for (final section in ['KEUANGAN', 'KEBIASAAN', 'PENGINGAT', 'DATA', 'PERSONALISASI & APLIKASI']) ...[
           if (filtered.any((item) => item.$1 == section)) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: switch (section) { 'KEUANGAN' => p.primary, 'KEBIASAAN' => p.secondary, 'PENGINGAT' => p.accent, 'DATA' => p.highlight, _ => p.primary },
-                border: Border.all(color: p.border, width: 2),
-                boxShadow: [BoxShadow(color: p.shadow, offset: const Offset(3, 3))],
-              ),
-              child: Text(section, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
-            ), const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 10),
+              child: Text(section, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: p.muted, letterSpacing: 1)),
+            ),
             NeoCard(shadow: false, padding: EdgeInsets.zero, child: Column(children: [
               for (final item in filtered.where((item) => item.$1 == section))
                 ListTile(
                   leading: Container(width: 42, height: 42,
-                    decoration: BoxDecoration(color: switch (section) { 'KEUANGAN' => p.primary, 'KEBIASAAN' => p.secondary, 'PENGINGAT' => p.accent, 'DATA' => p.highlight, _ => p.primary }, border: Border.all(color: p.border, width: 2), borderRadius: BorderRadius.circular(6)),
+                    decoration: BoxDecoration(color: switch (section) { 'KEUANGAN' => p.primary, 'KEBIASAAN' => p.secondary, 'PENGINGAT' => p.accent, 'DATA' => p.highlight, _ => p.primary }, borderRadius: BorderRadius.circular(10)),
                     child: Icon(item.$3, color: p.text, size: 22)),
                   title: Text(item.$2, style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: item.$4 == null ? const Text('Belum tersedia') : item.$2 == 'Import Data' ? const Text('Pulihkan backup JSON Colpad ke database kosong') : item.$2 == 'Income Tracker' ? const Text('Lihat sumber pemasukan di Dashboard') : null,
