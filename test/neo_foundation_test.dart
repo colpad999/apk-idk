@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('progress exposes a clamped value to accessibility services', (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(MaterialApp(
       theme: NeoTheme.light(),
       home: const Scaffold(body: NeoProgressBar(progress: 1.5)),
     ));
     expect(tester.getSemantics(find.byType(NeoProgressBar)),
         matchesSemantics(label: 'Progres', value: '100 persen'));
+    semantics.dispose();
   });
 
   testWidgets('shared states and search adapt to all four palettes', (tester) async {
