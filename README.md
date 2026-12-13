@@ -56,3 +56,13 @@ Minimum Android 7 (SDK 24), target SDK 36. `POST_NOTIFICATIONS` diperlukan untuk
 Profil lokal menyimpan nama dan catatan opsional dalam pengaturan dan termasuk backup. Import Data membuka pemulihan backup JSON Colpad yang tervalidasi, hanya pada database kosong; impor CSV belum didukung. Riwayat menampilkan 200 peristiwa terakhir dari mode alarm Android sejak fitur ini dipasang (bukan notifikasi biasa). Log tersimpan lokal terpisah, tidak ikut backup dan tidak membuktikan suara terdengar.
 
 Pilihan tema di More → Pengaturan: Neo Green (hijau–kuning), Neo Blue (biru–oranye), Neo Orange (oranye–biru), dan Neo Purple (ungu–hijau). Setiap tema memakai dua warna cerah serta warna netral untuk teks dan latar.
+
+### Google profile and automatic Drive backups
+
+Profile → Masuk Google enables optional, foreground-only automatic snapshots to
+My Drive after the Google Cloud OAuth and Drive API configuration in
+[`docs/google-drive-setup.md`](docs/google-drive-setup.md). No automatic merge or
+background sync is provided; restore is still a deliberate operation into an
+empty database. Check upload status in Profile and protect backup files as they
+contain unencrypted personal data. Signing into another Google account does not
+switch the local database.

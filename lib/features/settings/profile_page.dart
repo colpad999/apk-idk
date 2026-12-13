@@ -40,7 +40,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('PROFIL')),
     body: _loading ? const Center(child: CircularProgressIndicator()) : _failed ? Center(child: NeoErrorCard(onRetry: _load)) : ListView(padding: const EdgeInsets.all(16), children: [
-      NeoCard(color: NeoPalette.of(context).primary, child: const Text('Profil pribadi lokal, tanpa akun atau sinkronisasi online. Nama dan catatan ikut backup Colpad.')),
+      _GoogleProfile(),
+      const SizedBox(height: 14),
+      NeoCard(color: NeoPalette.of(context).primary, child: const Text('Nama panggilan dan catatan di bawah tetap lokal dan ikut backup. Profil Google terpisah dari profil lokal.')),
       const SizedBox(height: 14),
       NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextField(controller: _name, maxLength: 100, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nama panggilan (opsional)')),
@@ -50,4 +52,37 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         FilledButton.icon(onPressed: _saving ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(_saving ? 'Menyimpan...' : 'Simpan profil')),
       ])),
     ]));
+}
+
+class _GoogleProfile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drive = ref.watch(googleDriveBackupProvider);
+    final account = drive.account;
+    return NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('AKUN GOOGLE', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 8),
+      if (account != null) ...[
+        Text(account.displayName ?? 'Akun Google', style: Theme.of(context).textTheme.titleMedium),
+        Text(account.email),
+      ] else const Text('Masuk untuk backup otomatis ke Google Drive.'),
+      const SizedBox(height: 8),
+      Text(drive.status),
+      const SizedBox(height: 8),
+      const Text('Backup dibuat saat aplikasi terbuka dan ada koneksi; bukan sinkronisasi langsung. File JSON dan foto tidak dienkripsi tambahan. Restore hanya ke database kosong.'),
+      const SizedBox(height: 12),
+      if (account == null)
+        FilledButton.icon(onPressed: drive.busy ? null : () async {
+          final confirmed = await confirmNeoAction(context,
+            title: 'Aktifkan backup Google Drive?',
+            message: 'Backup data keuangan, habit dan foto akan diunggah ke Google Drive akun yang dipilih. File tidak memiliki enkripsi tambahan. Backup dibuat saat aplikasi terbuka dan tidak menggabungkan data.',
+            confirmLabel: 'Masuk Google');
+          if (confirmed) await drive.signIn();
+        }, icon: const Icon(Icons.account_circle_outlined), label: const Text('Masuk Google'))
+      else Wrap(spacing: 8, children: [
+        OutlinedButton(onPressed: drive.busy ? null : drive.upload, child: const Text('Backup sekarang')),
+        TextButton(onPressed: drive.busy ? null : drive.signOut, child: const Text('Keluar Google')),
+      ]),
+    ]));
+  }
 }

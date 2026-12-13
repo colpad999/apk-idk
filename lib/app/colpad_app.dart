@@ -30,6 +30,7 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       final pending = notifications.takePendingHabitId();
       if (pending != null) _openHabit(pending);
       _reconcileNotifications();
+      ref.read(googleDriveBackupProvider).initialize();
     });
   }
 
@@ -47,6 +48,7 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       // a long background period. Reconciliation is serialized and idempotent.
       ref.invalidate(habitsProvider);
       _reconcileNotifications();
+      ref.read(googleDriveBackupProvider).upload();
     }
   }
 

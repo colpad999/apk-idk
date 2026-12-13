@@ -15,6 +15,8 @@ import '../data/wishlist_repository.dart';
 import '../data/saving_challenge_repository.dart';
 import '../data/money_journal_repository.dart';
 import '../services/goal_photo_storage.dart';
+import '../services/backup_service.dart';
+import '../services/google_drive_backup_service.dart';
 import '../services/habit_notification_service.dart';
 
 final savingsDatabaseProvider = Provider<SavingsDatabase>((ref) {
@@ -66,6 +68,13 @@ final goalPhotoStorageProvider = Provider<GoalPhotoStorage>((ref) {
   final storage = GoalPhotoStorage();
   ref.watch(goalRepositoryProvider); // Keep repository lifetime explicit.
   return storage;
+});
+final googleDriveBackupProvider = ChangeNotifierProvider<GoogleDriveBackupService>((ref) {
+  final service = GoogleDriveBackupService(backup: BackupService(
+    database: ref.watch(savingsDatabaseProvider),
+    photos: ref.watch(goalPhotoStorageProvider),
+  ));
+  return service;
 });
 final savingGoalsProvider = FutureProvider<List<SavingGoal>>(
     (ref) => ref.watch(goalRepositoryProvider).list());
