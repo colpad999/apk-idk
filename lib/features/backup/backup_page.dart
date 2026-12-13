@@ -188,7 +188,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
               const SizedBox(height: 8),
               const Text('Simpan atau pilih backup melalui pemilih berkas Android. Pilih Drive dan masuk ke akun Google di sana jika diminta. Google Drive harus tersedia pada perangkat.'),
               const SizedBox(height: 8),
-              const Text('Backup dilakukan manual, bukan sinkronisasi otomatis. Pemulihan hanya ke database kosong; data tidak digabung otomatis.', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Tombol di sini untuk backup manual. Backup otomatis opsional dapat diaktifkan melalui Profil. Pemulihan hanya ke database kosong; data tidak digabung otomatis.', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _busy ? null : _driveBackup,
