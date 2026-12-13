@@ -15,7 +15,7 @@ class _Account extends Fake implements GoogleSignInAccount {
 class _SignIn extends Fake implements GoogleSignIn {
   final _Account account = _Account();
   @override
-  Future<GoogleSignInAccount?> signInSilently({bool suppressErrors = true}) async => account;
+  Future<GoogleSignInAccount?> signInSilently({bool suppressErrors = true, bool reAuthenticate = false}) async => account;
 }
 class _Backup extends Fake implements BackupService {
   bool missing = false;
