@@ -1,0 +1,66 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:apk_idk/services/backup_service.dart';
+import 'package:apk_idk/services/google_drive_backup_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+class _Account extends Fake implements GoogleSignInAccount {
+  @override
+  Future<Map<String, String>> get authHeaders async => {'Authorization': 'Bearer test-token'};
+}
+class _SignIn extends Fake implements GoogleSignIn {
+  final _Account account = _Account();
+  @override
+  Future<GoogleSignInAccount?> signInSilently({bool suppressErrors = true}) async => account;
+}
+class _Backup extends Fake implements BackupService {
+  bool missing = false;
+  @override
+  Future<BackupExport> export() async => BackupExport(
+    bytes: Uint8List.fromList(utf8.encode('{"exported_at":"now","data":{"x":1}}')),
+    missingPhotoPaths: missing ? ['foto'] : [],
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('uploads append-only snapshot once per unchanged session and pauses offline work', () async {
+    final backup = _Backup();
+    var uploads = 0;
+    final client = MockClient((request) async {
+      uploads++;
+      expect(request.url.host, 'www.googleapis.com');
+      expect(request.url.path, '/upload/drive/v3/files');
+      expect(request.method, 'POST');
+      expect(request.headers['authorization'], 'Bearer test-token');
+      return http.Response('{"id":"one"}', 200);
+    });
+    final service = GoogleDriveBackupService(backup: backup, signIn: _SignIn(), client: client);
+    addTearDown(service.dispose);
+    await service.initialize();
+    await service.upload();
+    expect(uploads, 1);
+    await service.upload();
+    expect(uploads, 1);
+    service.setForeground(false);
+    await service.upload();
+    expect(uploads, 1);
+  });
+  test('missing photos stop upload instead of creating an incomplete snapshot', () async {
+    final backup = _Backup()..missing = true;
+    var uploads = 0;
+    final service = GoogleDriveBackupService(backup: backup, signIn: _SignIn(), client: MockClient((_) async {
+      uploads++;
+      return http.Response('{}', 200);
+    }));
+    addTearDown(service.dispose);
+    await service.initialize();
+    await service.upload();
+    expect(uploads, 0);
+    expect(service.status, contains('foto'));
+  });
+}
