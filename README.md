@@ -45,6 +45,9 @@ Untuk build release lokal, pastikan Gradle wrapper tersedia (`flutter create` da
 
 Backup mencakup transaksi, anggaran, tujuan, habit, check-in, counter, wishlist, challenge, money journal, penyelesaian, jadwal pengingat, jeda, jurnal, mood, pengaturan, serta foto tujuan dan wishlist yang tersedia. Foto yang hilang dilaporkan. File divalidasi dan dibatasi 50 MB. Restore hanya diperbolehkan ke database kosong dan dijalankan dalam transaksi; jangan menghapus data aktif untuk melakukan restore tanpa memastikan backup aman. Backup JSON tidak terenkripsi: simpan secara pribadi. CSV hanya berisi ledger, bukan semua data.
 
+**Google Drive (manual):** buka Backup & Restore → Simpan ke Drive, lalu di pemilih berkas Android pilih menu Drive, akun Google, dan folder tujuan. Login terjadi di aplikasi/penyedia Drive, bukan di Colpad; keberadaan Drive bergantung pada perangkat. Pemilih juga dapat menyimpan di lokasi lain, jadi periksa lokasi yang dipilih dan status unggah di Drive. Untuk memulihkan, pilih Pulihkan dari Drive dan pilih file JSON. Tidak ada sinkronisasi otomatis atau penggabungan data: restore hanya ke database kosong tanpa profil, bukan ke database aktif. Backup berisi data dan foto pribadi tanpa enkripsi tambahan; siapa pun yang dapat membuka file tersebut dapat membacanya. Jangan bagikan file sembarangan. Riwayat alarm native tersimpan terpisah dan tidak termasuk backup.
+
+
 ## Izin dan batas Android
 
 Minimum Android 7 (SDK 24), target SDK 36. `POST_NOTIFICATIONS` diperlukan untuk notifikasi pada Android 13+, dan `RECEIVE_BOOT_COMPLETED` untuk menjadwalkan ulang notifikasi setelah reboot. Pengingat biasa bersifat inexact. Mode alarm dapat memakai izin alarm presisi opsional; tanpa izin ini Android dapat menundanya. Force-stop dan kebijakan perangkat dapat menghambat alarm. Aplikasi tidak meminta full-screen intent. Foto dipilih melalui photo picker, tanpa izin penyimpanan luas. Uji pada perangkat nyata sebelum distribusi.

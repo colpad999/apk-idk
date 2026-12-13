@@ -57,6 +57,28 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     }
   }
 
+  Future<void> _driveBackup() async {
+    if (_busy) return;
+    final proceed = await confirmNeoAction(
+      context,
+      title: 'Simpan backup ke Google Drive',
+      message: 'Pada pemilih berkas Android, buka menu penyimpanan dan pilih Drive, akun Google, lalu folder tujuan. Masuk ke Google melalui aplikasi Drive jika diminta. Colpad tidak memilih Drive secara otomatis. Backup berisi data dan foto pribadi tanpa enkripsi tambahan.',
+      confirmLabel: 'Pilih lokasi',
+    );
+    if (proceed && mounted) await _export();
+  }
+
+  Future<void> _driveRestore() async {
+    if (_busy) return;
+    final proceed = await confirmNeoAction(
+      context,
+      title: 'Cari backup di Google Drive',
+      message: 'Pada pemilih berkas, buka Drive dan pilih file backup JSON Colpad. Restore hanya untuk database kosong dan tidak menggabungkan atau menimpa data yang sudah ada.',
+      confirmLabel: 'Pilih file',
+    );
+    if (proceed && mounted) await _import();
+  }
+
   Future<void> _exportCsv() async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -159,6 +181,29 @@ class _BackupPageState extends ConsumerState<BackupPage> {
           Text('Backup JSON tervalidasi berisi catatan keuangan, habit, check-in, counter, wishlist, challenge, money journal, jurnal, mood, pengaturan, dan foto target dan wishlist.',
               style: TextStyle(color: palette.muted)),
           const SizedBox(height: 17),
+          NeoCard(
+            color: palette.accent,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const NeoSectionTitle('GOOGLE DRIVE'),
+              const SizedBox(height: 8),
+              const Text('Simpan atau pilih backup melalui pemilih berkas Android. Pilih Drive dan masuk ke akun Google di sana jika diminta. Google Drive harus tersedia pada perangkat.'),
+              const SizedBox(height: 8),
+              const Text('Backup dilakukan manual, bukan sinkronisasi otomatis. Pemulihan hanya ke database kosong; data tidak digabung otomatis.', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : _driveBackup,
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: const Text('Simpan ke Drive'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _driveRestore,
+                icon: const Icon(Icons.cloud_download_outlined),
+                label: const Text('Pulihkan dari Drive'),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
           NeoCard(
             color: palette.primary,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
