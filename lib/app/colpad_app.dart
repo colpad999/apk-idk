@@ -48,7 +48,9 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       // a long background period. Reconciliation is serialized and idempotent.
       ref.invalidate(habitsProvider);
       _reconcileNotifications();
-      ref.read(googleDriveBackupProvider).upload();
+      ref.read(googleDriveBackupProvider).setForeground(true);
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      ref.read(googleDriveBackupProvider).setForeground(false);
     }
   }
 

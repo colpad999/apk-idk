@@ -22,6 +22,7 @@ class GoogleDriveBackupService extends ChangeNotifier {
   String status = 'Belum masuk Google.';
   bool busy = false;
   bool _disposed = false;
+  bool _foreground = true;
   Timer? _timer;
   String? _lastDigest;
 
@@ -57,8 +58,15 @@ class GoogleDriveBackupService extends ChangeNotifier {
     if (account != null) unawaited(upload());
   }
 
+  void setForeground(bool foreground) {
+    _foreground = foreground;
+    if (!foreground) { _timer?.cancel(); }
+    else if (account != null) { _start(); unawaited(upload()); }
+  }
+
   void _start() {
     _timer?.cancel();
+    if (!_foreground) return;
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => unawaited(upload()));
   }
 
@@ -73,7 +81,7 @@ class GoogleDriveBackupService extends ChangeNotifier {
 
   Future<void> upload() async {
     final current = account;
-    if (current == null || busy || _disposed) return;
+    if (current == null || busy || _disposed || !_foreground) return;
     busy = true; status = 'Menyiapkan backup…'; _update();
     try {
       final export = await backup.export();

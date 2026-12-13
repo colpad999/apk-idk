@@ -40,8 +40,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('PROFIL')),
     body: _loading ? const Center(child: CircularProgressIndicator()) : _failed ? Center(child: NeoErrorCard(onRetry: _load)) : ListView(padding: const EdgeInsets.all(16), children: [
-      _GoogleProfile(),
-      const SizedBox(height: 14),
       NeoCard(color: NeoPalette.of(context).primary, child: const Text('Nama panggilan dan catatan di bawah tetap lokal dan ikut backup. Profil Google terpisah dari profil lokal.')),
       const SizedBox(height: 14),
       NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -51,6 +49,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: _saving ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(_saving ? 'Menyimpan...' : 'Simpan profil')),
       ])),
+      const SizedBox(height: 14),
+      _GoogleProfile(),
     ]));
 }
 
