@@ -65,3 +65,12 @@ local data after consent. Native alarm event history is not in the JSON backup.
 
 Perubahan kode atau build yang sukses saja tidak mendaftarkan aplikasi ke
 Google. Login dan backup otomatis harus diuji dengan akun dan konfigurasi Anda.
+
+## Permintaan izin
+
+Saat masuk, Google dapat menampilkan izin Drive bersama layar login. Setelah
+memilih akun, Colpad juga memeriksa/meminta scope `drive.file`; bila izin sudah
+diberikan sebelumnya Google dapat langsung melanjutkan tanpa dialog kedua. Jika
+ditolak, login profil tetap ada tetapi backup tidak berjalan; pilih **Berikan
+izin Drive** untuk mencoba lagi. Konfirmasi tetap memerlukan tindakan pengguna.
+Bila login berhenti sebelum layar izin, periksa konfigurasi OAuth dan SHA-1 APK.

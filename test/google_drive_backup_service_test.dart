@@ -18,6 +18,19 @@ class _SignIn extends Fake implements GoogleSignIn {
   @override
   Future<GoogleSignInAccount?> signInSilently({bool suppressErrors = true, bool reAuthenticate = false}) async => account;
 }
+class _InteractiveSignIn extends Fake implements GoogleSignIn {
+  final _Account account = _Account();
+  bool granted = false;
+  int requests = 0;
+  @override
+  Future<GoogleSignInAccount?> signIn() async => account;
+  @override
+  Future<bool> requestScopes(List<String> scopes) async {
+    requests++;
+    expect(scopes, [driveFileScope]);
+    return granted;
+  }
+}
 class _Backup extends Fake implements BackupService {
   bool missing = false;
   @override
@@ -33,6 +46,22 @@ void main() {
     expect(googleSignInErrorMessage(PlatformException(code: 'sign_in_failed', message: 'com.google.android.gms.common.api.ApiException: 10:')), contains('SHA-1'));
     expect(googleSignInErrorMessage(PlatformException(code: 'network_error')), contains('internet'));
     expect(googleSignInErrorMessage(PlatformException(code: 'sign_in_canceled')), contains('dibatalkan'));
+  });
+  test('Drive permission is requested after login; denial prevents upload', () async {
+    final signIn = _InteractiveSignIn();
+    var uploads = 0;
+    final service = GoogleDriveBackupService(backup: _Backup(), signIn: signIn, client: MockClient((_) async {
+      uploads++;
+      return http.Response('{}', 200);
+    }));
+    addTearDown(service.dispose);
+    await service.signIn();
+    expect(signIn.requests, 1);
+    expect(service.account, isNotNull);
+    expect(service.driveAuthorized, isFalse);
+    await service.upload();
+    expect(uploads, 0);
+    expect(service.status, contains('belum diberikan'));
   });
   test('uploads append-only snapshot once per unchanged session and pauses offline work', () async {
     final backup = _Backup();

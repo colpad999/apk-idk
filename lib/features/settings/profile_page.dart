@@ -81,7 +81,10 @@ class _GoogleProfile extends ConsumerWidget {
           if (confirmed) await drive.signIn();
         }, icon: const Icon(Icons.account_circle_outlined), label: const Text('Masuk Google'))
       else Wrap(spacing: 8, children: [
-        OutlinedButton(onPressed: drive.busy ? null : drive.upload, child: const Text('Backup sekarang')),
+        if (!drive.driveAuthorized)
+          OutlinedButton(onPressed: drive.busy ? null : drive.requestDriveAccess, child: const Text('Berikan izin Drive'))
+        else
+          OutlinedButton(onPressed: drive.busy ? null : drive.upload, child: const Text('Backup sekarang')),
         TextButton(onPressed: drive.busy ? null : drive.signOut, child: const Text('Keluar Google')),
       ]),
       if (account == null) TextButton.icon(

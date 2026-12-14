@@ -26,10 +26,12 @@ String googleSignInErrorMessage(PlatformException error) {
   return 'Login Google belum berhasil. Periksa Google Play Services, izin akun, koneksi, dan konfigurasi OAuth.';
 }
 
+const driveFileScope = 'https://www.googleapis.com/auth/drive.file';
+
 /// Foreground-only, append-only snapshots. Never overwrites or deletes cloud data.
 class GoogleDriveBackupService extends ChangeNotifier {
   GoogleDriveBackupService({required this.backup, GoogleSignIn? signIn, http.Client? client})
-      : _signIn = signIn ?? GoogleSignIn(scopes: const ['https://www.googleapis.com/auth/drive.file']),
+      : _signIn = signIn ?? GoogleSignIn(scopes: const [driveFileScope]),
         _client = client ?? http.Client();
 
   final BackupService backup;
@@ -38,6 +40,7 @@ class GoogleDriveBackupService extends ChangeNotifier {
   GoogleSignInAccount? account;
   String status = 'Belum masuk Google.';
   bool busy = false;
+  bool driveAuthorized = false;
   bool _disposed = false;
   bool _foreground = true;
   Timer? _timer;
@@ -50,6 +53,7 @@ class GoogleDriveBackupService extends ChangeNotifier {
     try {
       account = await _signIn.signInSilently();
       if (account != null) {
+        driveAuthorized = true;
         status = 'Terhubung. Backup otomatis saat aplikasi terbuka.';
         _start();
       }
@@ -67,6 +71,14 @@ class GoogleDriveBackupService extends ChangeNotifier {
       if (selected == null) { status = 'Login Google dibatalkan.'; return; }
       account = selected;
       _lastDigest = null;
+      driveAuthorized = false;
+      status = 'Meminta izin Google Drive…';
+      _update();
+      driveAuthorized = await _signIn.requestScopes(const [driveFileScope]);
+      if (!driveAuthorized) {
+        status = 'Izin Drive belum diberikan. Backup otomatis belum aktif.';
+        return;
+      }
       status = 'Terhubung. Backup otomatis saat aplikasi terbuka.';
       _start();
     } on PlatformException catch (error) {
@@ -74,13 +86,33 @@ class GoogleDriveBackupService extends ChangeNotifier {
     } catch (_) {
       status = 'Login Google belum berhasil. Periksa koneksi dan coba lagi.';
     } finally { busy = false; _update(); }
-    if (account != null) unawaited(upload());
+    if (account != null && driveAuthorized) unawaited(upload());
+  }
+
+  /// Ask again only after a user gesture if access was declined earlier.
+  Future<void> requestDriveAccess() async {
+    if (busy || account == null) return;
+    busy = true;
+    status = 'Meminta izin Google Drive…';
+    _update();
+    try {
+      driveAuthorized = await _signIn.requestScopes(const [driveFileScope]);
+      status = driveAuthorized
+          ? 'Terhubung. Backup otomatis saat aplikasi terbuka.'
+          : 'Izin Drive belum diberikan. Backup otomatis belum aktif.';
+      if (driveAuthorized) _start();
+    } on PlatformException catch (error) {
+      status = googleSignInErrorMessage(error);
+    } catch (_) {
+      status = 'Izin Drive belum dapat diminta. Coba lagi.';
+    } finally { busy = false; _update(); }
+    if (driveAuthorized) unawaited(upload());
   }
 
   void setForeground(bool foreground) {
     _foreground = foreground;
     if (!foreground) { _timer?.cancel(); }
-    else if (account != null) { _start(); unawaited(upload()); }
+    else if (account != null && driveAuthorized) { _start(); unawaited(upload()); }
   }
 
   void _start() {
@@ -93,14 +125,14 @@ class GoogleDriveBackupService extends ChangeNotifier {
     if (busy) return;
     _timer?.cancel();
     try { await _signIn.signOut(); } catch (_) { status = 'Tidak dapat keluar dari Google. Coba lagi.'; _start(); _update(); return; }
-    account = null; _lastDigest = null;
+    account = null; _lastDigest = null; driveAuthorized = false;
     status = 'Keluar dari Google. Backup Drive tidak lagi berjalan.';
     _update();
   }
 
   Future<void> upload() async {
     final current = account;
-    if (current == null || busy || _disposed || !_foreground) return;
+    if (current == null || !driveAuthorized || busy || _disposed || !_foreground) return;
     busy = true; status = 'Menyiapkan backup…'; _update();
     try {
       final export = await backup.export();
