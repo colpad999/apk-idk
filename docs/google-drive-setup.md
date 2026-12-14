@@ -44,3 +44,24 @@ can be restored. There is no multi-device merge, conflict resolution, per-accoun
 local database isolation, or automatic cloud download. Sign out before sharing
 an Android device; signing into a different Google account backs up the same
 local data after consent. Native alarm event history is not in the JSON backup.
+
+## Panduan singkat dalam Bahasa Indonesia
+
+1. Buka Google Cloud Console, buat proyek Anda sendiri, lalu aktifkan **Google
+   Drive API**. Atur layar persetujuan OAuth dan tambahkan akun Anda sebagai
+   pengguna uji jika aplikasi masih dalam mode testing.
+2. Di Credentials, buat OAuth client jenis **Android**, isi package name
+   `com.example.apk_idk` dan SHA-1 dari APK yang akan dipasang. Jangan masukkan
+   password atau private key ke aplikasi/chat.
+3. Untuk APK CI, buka run Actions yang menghasilkan APK tersebut dan lihat
+   langkah **Show APK signing certificate fingerprint**; gunakan nilai SHA-1
+   sertifikat yang ditampilkan di log. Ini fingerprint publik, bukan kunci.
+   Sertifikat debug CI bisa berubah di build lain: gunakan APK dari run yang
+   sama atau daftarkan fingerprint baru setiap kali sertifikat berubah.
+4. Pasang APK itu, pastikan Google Play Services aktif dan internet tersedia,
+   lalu buka Profil → Masuk Google. Setujui akses Drive jika diminta.
+5. Jika belum siap menyiapkan Google Cloud, gunakan Profil → Backup manual
+   melalui Drive. Pemilihan akun dan lokasi dilakukan di pemilih berkas Android.
+
+Perubahan kode atau build yang sukses saja tidak mendaftarkan aplikasi ke
+Google. Login dan backup otomatis harus diuji dengan akun dan konfigurasi Anda.

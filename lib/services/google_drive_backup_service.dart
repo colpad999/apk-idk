@@ -4,10 +4,27 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import 'backup_service.dart';
+
+/// Translate common Play Services failures without exposing provider details.
+String googleSignInErrorMessage(PlatformException error) {
+  final detail = '${error.code} ${error.message ?? ''}'.toLowerCase();
+  if (detail.contains('api_exception: 10') || detail.contains('apiexception: 10') ||
+      detail.contains('developer_error') || detail.contains('developer error')) {
+    return 'Konfigurasi Google belum cocok. Package dan SHA-1 sertifikat APK harus didaftarkan di Google Cloud.';
+  }
+  if (detail.contains('network_error') || detail.contains('network error') || detail.contains('apiexception: 7')) {
+    return 'Tidak dapat terhubung ke Google. Periksa internet dan coba lagi.';
+  }
+  if (detail.contains('sign_in_canceled') || detail.contains('sign_in_cancelled') || detail.contains('apiexception: 12501')) {
+    return 'Login Google dibatalkan.';
+  }
+  return 'Login Google belum berhasil. Periksa Google Play Services, izin akun, koneksi, dan konfigurasi OAuth.';
+}
 
 /// Foreground-only, append-only snapshots. Never overwrites or deletes cloud data.
 class GoogleDriveBackupService extends ChangeNotifier {
@@ -52,8 +69,10 @@ class GoogleDriveBackupService extends ChangeNotifier {
       _lastDigest = null;
       status = 'Terhubung. Backup otomatis saat aplikasi terbuka.';
       _start();
+    } on PlatformException catch (error) {
+      status = googleSignInErrorMessage(error);
     } catch (_) {
-      status = 'Login Google gagal. Periksa konfigurasi OAuth dan koneksi.';
+      status = 'Login Google belum berhasil. Periksa koneksi dan coba lagi.';
     } finally { busy = false; _update(); }
     if (account != null) unawaited(upload());
   }

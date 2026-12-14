@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:apk_idk/services/backup_service.dart';
 import 'package:apk_idk/services/google_drive_backup_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -28,6 +29,11 @@ class _Backup extends Fake implements BackupService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('Google configuration and network errors give safe guidance', () {
+    expect(googleSignInErrorMessage(PlatformException(code: 'sign_in_failed', message: 'com.google.android.gms.common.api.ApiException: 10:')), contains('SHA-1'));
+    expect(googleSignInErrorMessage(PlatformException(code: 'network_error')), contains('internet'));
+    expect(googleSignInErrorMessage(PlatformException(code: 'sign_in_canceled')), contains('dibatalkan'));
+  });
   test('uploads append-only snapshot once per unchanged session and pauses offline work', () async {
     final backup = _Backup();
     var uploads = 0;

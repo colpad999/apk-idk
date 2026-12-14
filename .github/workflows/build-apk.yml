@@ -121,6 +121,13 @@ jobs:
           fi
           exit "$result"
 
+      - name: Show APK signing certificate fingerprint
+        shell: bash
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [ -z "$signer" ]; then echo "apksigner tidak ditemukan"; exit 1; fi
+          "$signer" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:

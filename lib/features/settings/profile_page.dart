@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../shared/neo_components.dart';
 import '../../shared/neo_feedback.dart';
+import '../backup/backup_page.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -83,6 +84,10 @@ class _GoogleProfile extends ConsumerWidget {
         OutlinedButton(onPressed: drive.busy ? null : drive.upload, child: const Text('Backup sekarang')),
         TextButton(onPressed: drive.busy ? null : drive.signOut, child: const Text('Keluar Google')),
       ]),
+      if (account == null) TextButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BackupPage())),
+        icon: const Icon(Icons.backup_outlined), label: const Text('Backup manual melalui Drive'),
+      ),
     ]));
   }
 }
