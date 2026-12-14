@@ -132,7 +132,7 @@ class GoogleDriveBackupService extends ChangeNotifier {
 
   Future<void> upload() async {
     final current = account;
-    if (current == null || !driveAuthorized || busy || _disposed || !_foreground) return;
+    if (current == null || !driveAuthorized || busy || _disposed || !_foreground) { return; }
     busy = true; status = 'Menyiapkan backup…'; _update();
     try {
       final export = await backup.export();
