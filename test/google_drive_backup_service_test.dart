@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:apk_idk/services/backup_service.dart';
 import 'package:apk_idk/services/google_drive_backup_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
