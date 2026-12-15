@@ -160,7 +160,18 @@ class GoogleDriveBackupService extends ChangeNotifier {
         body: body.takeBytes(),
       ).timeout(const Duration(minutes: 2));
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        status = 'Backup gagal. Periksa izin Drive dan koneksi, lalu coba lagi.';
+        status = switch (response.statusCode) {
+          401 => 'Sesi Google tidak berlaku. Keluar lalu masuk kembali dan periksa izin Drive.',
+          403 => 'Google menolak akses Drive. Periksa izin akun, Drive API, dan konfigurasi OAuth.',
+          429 => 'Google Drive sedang membatasi permintaan. Coba lagi nanti.',
+          >= 500 => 'Google Drive sedang mengalami gangguan. Coba lagi nanti.',
+          _ => 'Backup gagal dikirim ke Drive. Coba lagi atau gunakan backup manual.',
+        };
+        return;
+      }
+      final result = jsonDecode(response.body);
+      if (result is! Map || result['id'] is! String || (result['id'] as String).isEmpty) {
+        status = 'Google Drive belum mengonfirmasi file backup. Coba lagi dan periksa Drive.';
         return;
       }
       _lastDigest = digest;

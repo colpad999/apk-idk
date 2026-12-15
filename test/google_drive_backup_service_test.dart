@@ -85,6 +85,19 @@ void main() {
     await service.upload();
     expect(uploads, 1);
   });
+  test('a rejected or unconfirmed upload never reports success', () async {
+    var code = 403;
+    final service = GoogleDriveBackupService(backup: _Backup(), signIn: _SignIn(), client: MockClient((_) async {
+      return http.Response('{}', code);
+    }));
+    addTearDown(service.dispose);
+    await service.initialize();
+    await service.upload();
+    expect(service.status, contains('menolak'));
+    code = 200;
+    await service.upload();
+    expect(service.status, contains('belum mengonfirmasi'));
+  });
   test('missing photos stop upload instead of creating an incomplete snapshot', () async {
     final backup = _Backup()..missing = true;
     var uploads = 0;

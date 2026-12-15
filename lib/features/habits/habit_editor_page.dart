@@ -168,6 +168,7 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
               for (final entry in habitIconOptions.entries)
                 _ChoiceTile(
                   selected: _icon == entry.key,
+                  label: 'Ikon ${habitIconLabels[entry.key] ?? entry.key}',
                   color: _icon == entry.key ? palette.primary : palette.surface,
                   onTap: () => setState(() => _icon = entry.key),
                   child: Icon(entry.value, color: palette.text),
@@ -178,6 +179,7 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
               for (final color in habitColorOptions)
                 _ChoiceTile(
                   selected: _color == color,
+                  label: 'Warna ${habitColorOptions.indexOf(color) + 1}',
                   color: Color(color),
                   onTap: () => setState(() => _color = color),
                   child: _color == color
@@ -282,17 +284,20 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({required this.selected, required this.color, required this.onTap, required this.child});
+  const _ChoiceTile({required this.selected, required this.color, required this.onTap, required this.child, required this.label});
   final bool selected;
+  final String label;
   final Color color;
   final VoidCallback onTap;
   final Widget child;
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return SizedBox(
-      width: 44,
-      height: 44,
+    return Semantics(
+      label: label, selected: selected, button: true,
+      child: SizedBox(
+      width: 48,
+      height: 48,
       child: Material(
         color: color,
         child: InkWell(
@@ -305,6 +310,7 @@ class _ChoiceTile extends StatelessWidget {
             child: Center(child: child),
           ),
         ),
+      ),
       ),
     );
   }
