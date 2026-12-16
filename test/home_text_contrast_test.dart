@@ -46,13 +46,12 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
       expect(openedTab, 5);
-      await tester.scrollUntilVisible(find.text('Tambah habit'), 250);
+      await tester.scrollUntilVisible(find.text('7 HARI'), 250);
       final actions = tester.widgetList<NeoActionButton>(find.byType(NeoActionButton)).toList();
       expect(actions.map((action) => action.color).toSet().length, 4, reason: variant.label);
       for (final action in actions) {
         expect(contrast(NeoPalette.forVariant(variant).text, action.color!), greaterThanOrEqualTo(4.5));
       }
-      await tester.scrollUntilVisible(find.text('7 HARI'), 250);
       expect(find.text('7 HARI'), findsOneWidget);
       final p = NeoPalette.forVariant(variant);
       expect(contrast(p.text, p.accent), greaterThanOrEqualTo(4.5));
