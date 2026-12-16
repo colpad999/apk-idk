@@ -3,6 +3,7 @@ import 'package:apk_idk/app/theme/neo_theme.dart';
 import 'package:apk_idk/data/savings_database.dart';
 import 'package:apk_idk/data/savings_transaction.dart';
 import 'package:apk_idk/features/home/savings_home_page.dart';
+import 'package:apk_idk/shared/neo_components.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +46,12 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
       expect(openedTab, 5);
+      await tester.scrollUntilVisible(find.text('Tambah habit'), 250);
+      final actions = tester.widgetList<NeoActionButton>(find.byType(NeoActionButton)).toList();
+      expect(actions.map((action) => action.color).toSet().length, 4, reason: variant.label);
+      for (final action in actions) {
+        expect(contrast(NeoPalette.forVariant(variant).text, action.color!), greaterThanOrEqualTo(4.5));
+      }
       await tester.scrollUntilVisible(find.text('7 HARI'), 250);
       expect(find.text('7 HARI'), findsOneWidget);
       final p = NeoPalette.forVariant(variant);

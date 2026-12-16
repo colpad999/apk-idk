@@ -267,7 +267,7 @@ class _NeoActionButtonState extends State<NeoActionButton> {
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(8), border: Border.all(color: palette.border, width: 2)),
+                decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: palette.border, width: 2)),
                 child: Icon(widget.icon, color: palette.text, size: 21)),
               const SizedBox(height: 7),
               Text(widget.label, textAlign: TextAlign.center, maxLines: 1,

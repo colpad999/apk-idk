@@ -267,14 +267,14 @@ class DashboardPage extends ConsumerWidget {
               final columns = constraints.maxWidth < 320 ? 1 : 2;
               final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
               final actions = [
-                (Icons.south_west_rounded, 'Pemasukan', () => onAdd(type: TransactionType.income)),
-                (Icons.north_east_rounded, 'Pengeluaran', () => onAdd(type: TransactionType.expense)),
-                (Icons.checklist_rounded, 'Tambah habit', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitEditorPage()))),
-                (Icons.flag_outlined, 'Tambah tujuan', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GoalEditorPage()))),
+                (Icons.south_west_rounded, 'Pemasukan', () => onAdd(type: TransactionType.income), palette.accent),
+                (Icons.north_east_rounded, 'Pengeluaran', () => onAdd(type: TransactionType.expense), palette.highlight),
+                (Icons.checklist_rounded, 'Tambah habit', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitEditorPage())), palette.primary),
+                (Icons.flag_outlined, 'Tambah tujuan', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GoalEditorPage())), palette.secondary),
               ];
               return Wrap(spacing: 10, runSpacing: 10, children: [
                 for (final action in actions)
-                  SizedBox(width: width, child: NeoActionButton(icon: action.$1, label: action.$2, onPressed: action.$3, color: palette.surface)),
+                  SizedBox(width: width, child: NeoActionButton(icon: action.$1, label: action.$2, onPressed: action.$3, color: action.$4)),
               ]);
             }),
             const SizedBox(height: 20),
@@ -460,7 +460,6 @@ class DashboardPage extends ConsumerWidget {
   }
 }
 
-/// Both pillars use identical visual hierarchy and independently loaded data.
 /// High-contrast action against a known light surface in all four themes.
 class _HomeLink extends StatelessWidget {
   const _HomeLink({required this.label, required this.onPressed});
@@ -485,6 +484,7 @@ class _HomeLink extends StatelessWidget {
   }
 }
 
+/// Both pillars use identical hierarchy and independently loaded data.
 class _BalancedOverview extends StatelessWidget {
   const _BalancedOverview({required this.habits, required this.summary, required this.goals,
     required this.hidden, required this.onHabit, required this.onSaving});
@@ -521,8 +521,8 @@ class _BalancedOverview extends StatelessWidget {
       final allocated = items.fold<int>(0, (sum, goal) => sum + goal.allocatedAmount);
       return target == 0 ? 0.0 : allocated / target;
     }();
-    Widget tile(String title, String value, String detail, IconData icon, Color color, double? progress, VoidCallback onTap) =>
-      NeoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Widget tile(String title, String value, String detail, IconData icon, Color color, Color background, double? progress, VoidCallback onTap) =>
+      NeoCard(color: background, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(NeoTokens.controlRadius)), child: Icon(icon, color: p.text)), const SizedBox(width: 8), Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium))]),
         const SizedBox(height: 10),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
@@ -533,8 +533,8 @@ class _BalancedOverview extends StatelessWidget {
         _HomeLink(onPressed: onTap, label: 'Lihat semua'),
       ]));
     return LayoutBuilder(builder: (context, constraints) {
-      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.primary, habitProgress, onHabit);
-      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.secondary, goalProgress, onSaving);
+      final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.primary, p.accent, habitProgress, onHabit);
+      final s = tile('SAVING', moneyText, goalText, Icons.savings_outlined, p.secondary, p.highlight, goalProgress, onSaving);
       if (constraints.maxWidth < 600) {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [h, const SizedBox(height: 12), s]);
       }
