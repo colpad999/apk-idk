@@ -1,6 +1,7 @@
 import 'package:apk_idk/app/providers.dart';
 import 'package:apk_idk/app/theme/neo_theme.dart';
 import 'package:apk_idk/data/savings_database.dart';
+import 'package:apk_idk/data/savings_transaction.dart';
 import 'package:apk_idk/features/home/savings_home_page.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ void main() {
         }),
         habitNotificationGatewayProvider.overrideWith((ref) => FakeHabitNotificationGateway()),
       ], child: MaterialApp(theme: NeoTheme.light(variant), home: Scaffold(body: DashboardPage(
-        onAdd: ({type, goalId}) async {}, onOpenTab: (index) => openedTab = index,
+        onAdd: ({type = TransactionType.income, goalId}) async {}, onOpenTab: (index) => openedTab = index,
       )))));
       await tester.pumpAndSettle();
       final link = find.text('Lihat semua').first;
