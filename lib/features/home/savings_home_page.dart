@@ -292,8 +292,8 @@ class DashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             NeoSectionTitle('TARGET PRIORITAS',
-                trailing: TextButton(
-                    onPressed: () => onOpenTab(1), child: const Text('Semua'))),
+                trailing: _HomeLink(
+                    onPressed: () => onOpenTab(1), label: 'Semua')),
             const SizedBox(height: 8),
             goals.when(
               loading: () => const NeoCard(child: LinearProgressIndicator()),
@@ -328,7 +328,7 @@ class DashboardPage extends ConsumerWidget {
                     )
             ),
             const SizedBox(height: 20),
-            NeoSectionTitle('HABIT HARI INI', trailing: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitsPage())), child: const Text('Buka'))),
+            NeoSectionTitle('HABIT HARI INI', trailing: _HomeLink(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HabitsPage())), label: 'Buka')),
             const SizedBox(height: 8),
             ref.watch(habitsProvider).when(
               loading: () => const LinearProgressIndicator(),
@@ -370,9 +370,9 @@ class DashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             NeoSectionTitle('TRANSAKSI TERBARU',
-                trailing: TextButton(
+                trailing: _HomeLink(
                     onPressed: () => onOpenTab(2),
-                    child: const Text('Lihat semua'))),
+                    label: 'Lihat semua')),
             const SizedBox(height: 8),
             transactions.when(
               loading: () => const NeoCard(child: LinearProgressIndicator()),
@@ -461,6 +461,30 @@ class DashboardPage extends ConsumerWidget {
 }
 
 /// Both pillars use identical visual hierarchy and independently loaded data.
+/// High-contrast action against a known light surface in all four themes.
+class _HomeLink extends StatelessWidget {
+  const _HomeLink({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = NeoPalette.of(context);
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: p.text,
+        backgroundColor: p.surface,
+        side: BorderSide(color: p.border, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      child: Text(label, style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+    );
+  }
+}
+
 class _BalancedOverview extends StatelessWidget {
   const _BalancedOverview({required this.habits, required this.summary, required this.goals,
     required this.hidden, required this.onHabit, required this.onSaving});
@@ -506,7 +530,7 @@ class _BalancedOverview extends StatelessWidget {
         const SizedBox(height: 10),
         if (progress == null) const LinearProgressIndicator() else NeoProgressBar(progress: progress, color: color),
         const SizedBox(height: 6),
-        TextButton(onPressed: onTap, child: const Text('Lihat semua')),
+        _HomeLink(onPressed: onTap, label: 'Lihat semua'),
       ]));
     return LayoutBuilder(builder: (context, constraints) {
       final h = tile('HABIT', habitText, 'Kebiasaan & check-in', Icons.checklist_rounded, p.primary, habitProgress, onHabit);
@@ -587,7 +611,7 @@ class _HeroMetric extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label,
-              style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
           FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -652,7 +676,7 @@ class _WeeklyCard extends StatelessWidget {
                                     .format(activity.days[index].date),
                                 style: TextStyle(
                                     color: palette.text,
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w800)));
                       })),
             ),
@@ -672,7 +696,7 @@ class _WeeklyCard extends StatelessWidget {
       const SizedBox(height: 6),
       Text(
           'Minggu lalu: setoran ${hidden ? '••••' : formatRupiah(activity.previousDeposits)} · keluar ${hidden ? '••••' : formatRupiah(activity.previousExpenses)}',
-          style: TextStyle(color: palette.muted, fontSize: 10),
+          style: TextStyle(color: palette.muted, fontSize: 12),
           textAlign: TextAlign.center),
     ]));
   }
@@ -697,7 +721,7 @@ class _Legend extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)))
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)))
       ]);
 }
 
