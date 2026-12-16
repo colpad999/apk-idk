@@ -10,7 +10,7 @@ import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../services/backup_service.dart';
 import '../../services/drive_share_service.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import '../../services/backup_file_reader.dart';
 import '../../services/transaction_csv_service.dart';
 import '../../shared/neo_components.dart';
@@ -78,7 +78,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
             : 'Drive dibuka, tetapi ${export.missingPhotoPaths.length} foto tidak tersedia. Selesaikan penyimpanan di Drive.');
       }
     } on PlatformException catch (error) {
-      if (mounted) showNeoMessage(context, error.message ?? 'Drive tidak tersedia. Gunakan Buat backup dan pilih lokasi manual.');
+      if (mounted) { showNeoMessage(context, error.message ?? 'Drive tidak tersedia. Gunakan Buat backup dan pilih lokasi manual.'); }
     } catch (error) {
       if (mounted) showNeoMessage(context, friendlyError(error));
     } finally {

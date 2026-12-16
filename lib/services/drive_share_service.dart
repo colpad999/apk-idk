@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:path_provider/path_provider.dart';
 
 /// Opens the Google Drive share target, not proof of an upload.
@@ -22,7 +22,7 @@ class DriveShareService {
     await for (final entry in folder.list(followLinks: false)) {
       if (entry is File) {
         try {
-          if ((await entry.lastModified()).isBefore(cutoff)) await entry.delete();
+          if ((await entry.lastModified()).isBefore(cutoff)) { await entry.delete(); }
         } on FileSystemException {
           // Cache cleanup must not block backup.
         }
