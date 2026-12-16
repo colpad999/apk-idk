@@ -162,6 +162,9 @@ class NeoTheme {
         labelLarge: TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w700),
       ),
       inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: p.surface,
+        labelStyle: TextStyle(color: p.muted),
+        floatingLabelStyle: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+        hintStyle: TextStyle(color: p.muted),
         border: border, enabledBorder: border,
         focusedBorder: border.copyWith(borderSide: BorderSide(color: p.border, width: 3)),
         errorBorder: border.copyWith(borderSide: const BorderSide(color: NeoTokens.outline, width: 2)),
@@ -170,6 +173,9 @@ class NeoTheme {
         backgroundColor: p.primary, foregroundColor: ink, elevation: 0,
         minimumSize: const Size(48, 48), textStyle: const TextStyle(fontWeight: FontWeight.w800),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: p.border, width: NeoTokens.border)))),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(
+        foregroundColor: ink, minimumSize: const Size(48, 48),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700))),
       outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
         foregroundColor: ink, minimumSize: const Size(48, 48),
         side: BorderSide(color: p.border, width: NeoTokens.controlBorder),

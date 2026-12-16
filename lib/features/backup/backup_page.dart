@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import '../../app/providers.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../services/backup_service.dart';
+import '../../services/drive_share_service.dart';
+import 'package:flutter/services.dart';
 import '../../services/backup_file_reader.dart';
 import '../../services/transaction_csv_service.dart';
 import '../../shared/neo_components.dart';
@@ -62,10 +64,26 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     final proceed = await confirmNeoAction(
       context,
       title: 'Simpan backup ke Google Drive',
-      message: 'Pada pemilih berkas Android, buka menu penyimpanan dan pilih Drive, akun Google, lalu folder tujuan. Masuk ke Google melalui aplikasi Drive jika diminta. Colpad tidak memilih Drive secara otomatis. Backup berisi data dan foto pribadi tanpa enkripsi tambahan.',
-      confirmLabel: 'Pilih lokasi',
+      message: 'Colpad akan membuka aplikasi Google Drive. Pilih akun dan simpan di sana. Backup berisi data dan foto pribadi tanpa enkripsi tambahan.',
+      confirmLabel: 'Buka Drive',
     );
-    if (proceed && mounted) await _export();
+    if (!proceed || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final export = await _service.export();
+      await DriveShareService().share(export.bytes);
+      if (mounted) {
+        showNeoMessage(context, export.missingPhotoPaths.isEmpty
+            ? 'Drive dibuka. Selesaikan penyimpanan dan periksa unggahan di Drive.'
+            : 'Drive dibuka, tetapi ${export.missingPhotoPaths.length} foto tidak tersedia. Selesaikan penyimpanan di Drive.');
+      }
+    } on PlatformException catch (error) {
+      if (mounted) showNeoMessage(context, error.message ?? 'Drive tidak tersedia. Gunakan Buat backup dan pilih lokasi manual.');
+    } catch (error) {
+      if (mounted) showNeoMessage(context, friendlyError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _driveRestore() async {
@@ -186,7 +204,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const NeoSectionTitle('GOOGLE DRIVE'),
               const SizedBox(height: 8),
-              const Text('Simpan atau pilih backup melalui pemilih berkas Android. Pilih Drive dan masuk ke akun Google di sana jika diminta. Google Drive harus tersedia pada perangkat.'),
+              const Text('Buka Google Drive untuk menyimpan backup, lalu pilih akun dan selesaikan penyimpanan di sana. Jika Drive tidak tersedia, gunakan Buat backup untuk memilih lokasi secara manual.'),
               const SizedBox(height: 8),
               const Text('Tombol di sini untuk backup manual. Backup otomatis opsional dapat diaktifkan melalui Profil. Pemulihan hanya ke database kosong; data tidak digabung otomatis.', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),

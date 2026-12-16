@@ -10,7 +10,7 @@ void main() {
     await tester.tap(find.text('Simpan ke Drive'));
     await tester.pumpAndSettle();
     expect(find.text('Simpan backup ke Google Drive'), findsOneWidget);
-    expect(find.textContaining('Colpad tidak memilih Drive secara otomatis'), findsOneWidget);
+    expect(find.textContaining('Colpad akan membuka aplikasi Google Drive'), findsOneWidget);
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
     expect(find.text('Simpan ke Drive'), findsOneWidget);

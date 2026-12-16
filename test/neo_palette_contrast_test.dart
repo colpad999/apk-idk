@@ -23,6 +23,16 @@ void main() {
       expect(second.value, greaterThanOrEqualTo(.9), reason: variant.label);
     }
   });
+  test('text buttons and input hints use readable ink', () {
+    for (final variant in NeoThemeVariant.values) {
+      final theme = NeoTheme.light(variant);
+      final p = NeoPalette.forVariant(variant);
+      final foreground = theme.textButtonTheme.style!.foregroundColor!.resolve({})!;
+      expect(contrast(foreground, p.surface), greaterThanOrEqualTo(4.5), reason: variant.label);
+      expect(contrast(theme.inputDecorationTheme.hintStyle!.color!, p.surface), greaterThanOrEqualTo(4.5));
+      expect(contrast(theme.inputDecorationTheme.labelStyle!.color!, p.surface), greaterThanOrEqualTo(4.5));
+    }
+  });
   test('dark ink remains readable against bright palette colors', () {
     for (final variant in NeoThemeVariant.values) {
       final p = NeoPalette.forVariant(variant);
