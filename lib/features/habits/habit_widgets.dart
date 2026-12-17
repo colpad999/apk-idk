@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../app/theme/neo_theme.dart';
 import '../../core/utils/civil_date.dart';
 import '../../data/habit.dart';
-import '../../shared/neo_components.dart';
 
 const habitIconOptions = <String, IconData>{
   'savings': Icons.savings_outlined,
@@ -15,6 +14,42 @@ const habitIconOptions = <String, IconData>{
   'checklist': Icons.checklist_rounded,
   'self_improvement': Icons.self_improvement_outlined,
   'track_changes': Icons.track_changes_outlined,
+  'water': Icons.water_drop_outlined,
+  'exercise': Icons.fitness_center_outlined,
+  'walk': Icons.directions_walk_outlined,
+  'run': Icons.directions_run_outlined,
+  'sleep': Icons.bedtime_outlined,
+  'food': Icons.restaurant_outlined,
+  'heart': Icons.favorite_outline,
+  'health': Icons.medical_services_outlined,
+  'book': Icons.menu_book_outlined,
+  'write': Icons.create_outlined,
+  'work': Icons.work_outline,
+  'computer': Icons.computer_outlined,
+  'clean': Icons.cleaning_services_outlined,
+  'home': Icons.home_outlined,
+  'garden': Icons.eco_outlined,
+  'sun': Icons.wb_sunny_outlined,
+  'music': Icons.music_note_outlined,
+  'art': Icons.palette_outlined,
+  'family': Icons.people_outline,
+  'pets': Icons.pets_outlined,
+  'travel': Icons.flight_outlined,
+  'calendar': Icons.calendar_month_outlined,
+  'prayer': Icons.volunteer_activism_outlined,
+  'coffee': Icons.local_cafe_outlined,
+};
+
+const habitIconLabels = <String, String>{
+  'savings': 'Tabungan', 'edit_note': 'Catatan', 'flag': 'Tujuan',
+  'account_balance_wallet': 'Dompet', 'school': 'Sekolah', 'checklist': 'Daftar tugas',
+  'self_improvement': 'Meditasi', 'track_changes': 'Target', 'water': 'Minum air',
+  'exercise': 'Olahraga', 'walk': 'Jalan kaki', 'run': 'Berlari', 'sleep': 'Tidur',
+  'food': 'Makan', 'heart': 'Kesehatan hati', 'health': 'Kesehatan', 'book': 'Buku',
+  'write': 'Menulis', 'work': 'Pekerjaan', 'computer': 'Komputer', 'clean': 'Bersih-bersih',
+  'home': 'Rumah', 'garden': 'Tanaman', 'sun': 'Pagi', 'music': 'Musik', 'art': 'Seni',
+  'family': 'Keluarga', 'pets': 'Hewan', 'travel': 'Perjalanan', 'calendar': 'Kalender',
+  'prayer': 'Kebaikan', 'coffee': 'Minuman',
 };
 
 const habitColorOptions = <int>[
@@ -23,6 +58,13 @@ const habitColorOptions = <int>[
   0xFFFF8064,
   0xFFA7C7FF,
   0xFFD7B8FF,
+  0xFFFFB4D1,
+  0xFF9EE8DD,
+  0xFFFFCB9B,
+  0xFFD1E7A3,
+  0xFFC0D8FF,
+  0xFFF4BFEA,
+  0xFFFFE5A5,
 ];
 
 IconData habitIcon(String key) => habitIconOptions[key] ?? Icons.savings_outlined;
@@ -141,43 +183,6 @@ class NeoDateField extends StatelessWidget {
               : '$label · ${DateFormat('d MMM yyyy', 'id_ID').format(value!)}'),
         ),
       );
-}
-
-class NeoEmptyState extends StatelessWidget {
-  const NeoEmptyState({
-    required this.icon,
-    required this.title,
-    required this.message,
-    required this.actionLabel,
-    required this.onAction,
-    super.key,
-  });
-  final IconData icon;
-  final String title, message, actionLabel;
-  final VoidCallback onAction;
-  @override
-  Widget build(BuildContext context) {
-    final palette = NeoPalette.of(context);
-    return NeoCard(
-      color: palette.highlight,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 34, color: const Color(0xFF171717)),
-        const SizedBox(height: 12),
-        Text(title,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(color: const Color(0xFF171717))),
-        const SizedBox(height: 7),
-        Text(message, style: const TextStyle(color: Color(0xFF171717))),
-        const SizedBox(height: 15),
-        FilledButton.icon(
-            onPressed: onAction,
-            icon: const Icon(Icons.add),
-            label: Text(actionLabel)),
-      ]),
-    );
-  }
 }
 
 class HabitCompletionButton extends StatelessWidget {

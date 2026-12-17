@@ -101,6 +101,9 @@ jobs:
           fi
           exit "$result"
 
+      - name: Test calendar across daylight saving time
+        run: TZ=America/New_York flutter test test/transaction_repository_test.dart
+
       - name: Build release APK
         shell: bash
         run: |
@@ -117,6 +120,13 @@ jobs:
           PYCODE
           fi
           exit "$result"
+
+      - name: Show APK signing certificate fingerprint
+        shell: bash
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [ -z "$signer" ]; then echo "apksigner tidak ditemukan"; exit 1; fi
+          "$signer" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

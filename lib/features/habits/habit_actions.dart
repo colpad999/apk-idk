@@ -17,7 +17,7 @@ Future<bool> ensureHabitNotificationPermission(
     message:
         'Colpad memakai notifikasi untuk mengingatkan jadwal yang kamu pilih. '
         'Data tetap di perangkat. Pengingat biasa dapat tertunda oleh penghematan '
-        'baterai Android; aplikasi tidak meminta izin alarm presisi.',
+        'baterai Android. Izin alarm presisi opsional tersedia untuk mode alarm.',
     confirmLabel: 'Lanjut ke izin',
   );
   if (!accepted) return false;
@@ -31,6 +31,10 @@ Future<bool> ensureHabitNotificationPermission(
 
 Future<void> toggleHabitCompletion(
     BuildContext context, WidgetRef ref, Habit habit, DateTime date) async {
+  if (habit.hasCounter && (!habit.isComplete(date) || habit.counterCompletedDates.contains(habit.dateKey(date)))) {
+    showNeoMessage(context, 'Untuk mengubah status target, buka Counter pada detail habit.');
+    return;
+  }
   if (habit.isComplete(date)) {
     final confirmed = await confirmNeoAction(
       context,
@@ -79,16 +83,23 @@ Future<bool> deleteHabit(
     context,
     title: 'Hapus habit?',
     message:
-        '“${habit.name}”, riwayat penyelesaian, dan semua pengingatnya akan dihapus. Transaksi keuangan tidak terpengaruh.',
+        '“${habit.name}”, riwayat penyelesaian, check-in, counter, dan semua pengingatnya akan dihapus. Transaksi keuangan tidak terpengaruh.',
     confirmLabel: 'Hapus habit',
     destructive: true,
   );
   if (!confirmed || !context.mounted) return false;
   final result = await guardNeoAction<bool>(context, () async {
     await ref.read(habitRepositoryProvider).delete(habit.id);
-    await ref.read(habitNotificationServiceProvider).cancelHabit(habit.id);
     ref.invalidate(habitsProvider);
+    try {
+      await ref.read(habitNotificationServiceProvider).cancelHabit(habit.id);
+      if (context.mounted) showNeoMessage(context, 'Habit dihapus.');
+    } catch (_) {
+      if (context.mounted) {
+        showNeoMessage(context, 'Habit dihapus, tetapi pembatalan pengingat gagal. Periksa pengaturan dan sinkronkan ulang.');
+      }
+    }
     return true;
-  }, success: 'Habit dihapus.');
+  });
   return result ?? false;
 }

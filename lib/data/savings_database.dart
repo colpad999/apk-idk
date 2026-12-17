@@ -9,7 +9,7 @@ class SavingsDatabase extends GeneratedDatabase {
   SavingsDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 13;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => const [];
@@ -36,6 +36,13 @@ class SavingsDatabase extends GeneratedDatabase {
           await _createHabitTables();
           await _createHabitSchedulingTables();
           await _createSettingsTable();
+          await _createLifeEntries();
+          await _createHabitCheckins();
+          await _createHabitCounters();
+          await _createWishlist();
+          await _createChallenges();
+          await _createMoneyJournal();
+          await _addWishlistPhoto();
         },
         onUpgrade: (migrator, from, to) async {
           // Drift runs this upgrade in a transaction. A failed statement leaves
@@ -50,11 +57,104 @@ class SavingsDatabase extends GeneratedDatabase {
             await _createSettingsTable();
             await _migrateLegacyReminders();
           }
+          if (from < 7) await _createLifeEntries();
+          if (from < 8) await _createHabitCheckins();
+          if (from < 9) await _createHabitCounters();
+          if (from < 10) await _createWishlist();
+          if (from < 11) await _createChallenges();
+          if (from < 12) await _createMoneyJournal();
+          if (from < 13) await _addWishlistPhoto();
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  Future<void> _addWishlistPhoto() =>
+      _addColumnIfMissing('wishlist_items', 'cover_photo_path', 'TEXT');
+
+  Future<void> _createMoneyJournal() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS money_journal (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        entry_date TEXT NOT NULL,
+        note TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    """);
+    await customStatement('CREATE INDEX IF NOT EXISTS money_journal_date_idx ON money_journal (entry_date DESC)');
+  }
+
+  Future<void> _createChallenges() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS saving_challenges (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL REFERENCES saving_goals(id),
+        name TEXT NOT NULL,
+        target_amount INTEGER NOT NULL CHECK (target_amount > 0),
+        start_at INTEGER NOT NULL,
+        end_at INTEGER NOT NULL CHECK (end_at > start_at)
+      )
+    """);
+    await customStatement('CREATE INDEX IF NOT EXISTS saving_challenges_goal_idx ON saving_challenges (goal_id)');
+  }
+
+  Future<void> _createWishlist() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS wishlist_items (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        price INTEGER NOT NULL CHECK (price >= 0),
+        note TEXT NOT NULL DEFAULT '',
+        purchased INTEGER NOT NULL DEFAULT 0 CHECK (purchased IN (0, 1)),
+        created_at INTEGER NOT NULL
+      )
+    """);
+  }
+
+  Future<void> _createHabitCounters() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS habit_counters (
+        habit_id INTEGER NOT NULL PRIMARY KEY REFERENCES habits(id) ON DELETE CASCADE,
+        target INTEGER NOT NULL CHECK (target BETWEEN 1 AND 1000000),
+        unit TEXT NOT NULL CHECK (length(unit) BETWEEN 1 AND 30)
+      )
+    """);
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS habit_counter_days (
+        habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+        local_date TEXT NOT NULL,
+        amount INTEGER NOT NULL CHECK (amount BETWEEN 0 AND 1000000),
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (habit_id, local_date)
+      )
+    """);
+  }
+
+  Future<void> _createHabitCheckins() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS habit_checkins (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+        recorded_at INTEGER NOT NULL,
+        local_date TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT ''
+      )
+    """);
+    await customStatement('CREATE INDEX IF NOT EXISTS habit_checkins_habit_date_idx ON habit_checkins (habit_id, local_date, recorded_at)');
+  }
+
+  Future<void> _createLifeEntries() async {
+    await customStatement("""
+      CREATE TABLE IF NOT EXISTS life_entries (
+        entry_date TEXT NOT NULL PRIMARY KEY,
+        journal TEXT NOT NULL DEFAULT '',
+        mood INTEGER CHECK (mood BETWEEN 1 AND 5),
+        mood_note TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER NOT NULL
+      )
+    """);
+  }
 
   Future<void> _createPlanningTables() async {
     await customStatement('''

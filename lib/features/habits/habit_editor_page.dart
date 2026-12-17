@@ -164,20 +164,37 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
             ),
             const NeoSectionTitle('IKON & WARNA'),
             const SizedBox(height: 10),
+            NeoCard(shadow: false, child: Row(children: [
+              Container(width: 48, height: 48,
+                decoration: BoxDecoration(color: Color(_color), border: Border.all(color: palette.border, width: 2), borderRadius: BorderRadius.circular(8)),
+                child: Icon(habitIcon(_icon), color: const Color(0xFF171717))),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Ikon habit ini', style: Theme.of(context).textTheme.titleMedium),
+                Text(habitIconLabels[_icon] ?? 'Ikon tersimpan', style: TextStyle(color: palette.muted)),
+              ])),
+            ])),
+            const SizedBox(height: 10),
+            const Text('Pilih ikon', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
             Wrap(spacing: 7, runSpacing: 7, children: [
               for (final entry in habitIconOptions.entries)
                 _ChoiceTile(
                   selected: _icon == entry.key,
+                  label: 'Ikon ${habitIconLabels[entry.key] ?? entry.key}',
                   color: _icon == entry.key ? palette.primary : palette.surface,
                   onTap: () => setState(() => _icon = entry.key),
                   child: Icon(entry.value, color: palette.text),
                 ),
             ]),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [
+            const SizedBox(height: 14),
+            const Text('Pilih warna', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
               for (final color in habitColorOptions)
                 _ChoiceTile(
                   selected: _color == color,
+                  label: 'Warna ${habitColorOptions.indexOf(color) + 1}',
                   color: Color(color),
                   onTap: () => setState(() => _color = color),
                   child: _color == color
@@ -187,6 +204,7 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
             ]),
             const SizedBox(height: 20),
             DropdownButtonFormField<HabitFrequency>(
+              isExpanded: true,
               initialValue: _frequency,
               decoration: const InputDecoration(labelText: 'Target frekuensi'),
               items: const [
@@ -281,17 +299,20 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({required this.selected, required this.color, required this.onTap, required this.child});
+  const _ChoiceTile({required this.selected, required this.color, required this.onTap, required this.child, required this.label});
   final bool selected;
+  final String label;
   final Color color;
   final VoidCallback onTap;
   final Widget child;
   @override
   Widget build(BuildContext context) {
     final palette = NeoPalette.of(context);
-    return SizedBox(
-      width: 44,
-      height: 44,
+    return Semantics(
+      label: label, selected: selected, button: true,
+      child: SizedBox(
+      width: 48,
+      height: 48,
       child: Material(
         color: color,
         child: InkWell(
@@ -304,6 +325,7 @@ class _ChoiceTile extends StatelessWidget {
             child: Center(child: child),
           ),
         ),
+      ),
       ),
     );
   }

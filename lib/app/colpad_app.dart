@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/habits/habit_detail_page.dart';
 import '../features/home/savings_home_page.dart';
 import '../services/habit_notification_service.dart';
+import '../shared/neo_components.dart';
 import 'providers.dart';
 import 'theme/neo_theme.dart';
 
@@ -29,6 +30,7 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       final pending = notifications.takePendingHabitId();
       if (pending != null) _openHabit(pending);
       _reconcileNotifications();
+      ref.read(googleDriveBackupProvider).initialize();
     });
   }
 
@@ -46,6 +48,9 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       // a long background period. Reconciliation is serialized and idempotent.
       ref.invalidate(habitsProvider);
       _reconcileNotifications();
+      ref.read(googleDriveBackupProvider).setForeground(true);
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      ref.read(googleDriveBackupProvider).setForeground(false);
     }
   }
 
@@ -71,7 +76,8 @@ class _ColpadAppState extends ConsumerState<ColpadApp>
       title: 'Colpad Savings',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
-      theme: NeoTheme.light(),
+      builder: (context, child) => NeoGridBackground(child: child ?? const SizedBox.shrink()),
+      theme: NeoTheme.light(ref.watch(neoThemeVariantProvider).valueOrNull ?? NeoThemeVariant.green),
       home: const SavingsHomePage(),
     );
   }

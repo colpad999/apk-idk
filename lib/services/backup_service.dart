@@ -9,7 +9,7 @@ import '../data/savings_database.dart';
 import 'goal_photo_storage.dart';
 
 const backupFormat = 'colpad_savings_backup';
-const backupVersion = 1;
+const backupVersion = 8;
 const maxBackupBytes = 50 * 1024 * 1024;
 
 class BackupExport {
@@ -52,6 +52,13 @@ class BackupService {
     'habit_completions',
     'habit_pauses',
     'app_settings',
+    'life_entries',
+    'habit_checkins',
+    'habit_counters',
+    'habit_counter_days',
+    'wishlist_items',
+    'saving_challenges',
+    'money_journal',
   ];
 
   Future<BackupExport> export() async {
@@ -69,14 +76,28 @@ class BackupService {
     final photoEntries = <Map<String, Object?>>[];
     final missing = <String>[];
     final pathMap = <String, String>{};
-    for (final goal in goals) {
+    final wishItems = (data['wishlist_items']! as List).cast<Map<String, Object?>>();
+    final allPhotoOwners = [...goals, ...wishItems];
+    // Reserve every existing managed path before assigning aliases for older
+    // absolute paths, otherwise an alias can collide with a real filename.
+    final reservedPaths = <String>{
+      for (final owner in allPhotoOwners)
+        if (owner['cover_photo_path'] is String && GoalPhotoStorage.isManagedRelativePath(owner['cover_photo_path'] as String))
+          owner['cover_photo_path'] as String,
+    };
+    var legacyIndex = 0;
+    for (final goal in allPhotoOwners) {
       final original = goal['cover_photo_path'] as String?;
       if (original == null) continue;
       var key = pathMap[original];
       if (key == null) {
-        key = GoalPhotoStorage.isManagedRelativePath(original)
-            ? original
-            : 'goal_covers/legacy_${pathMap.length + 1}.jpg';
+        if (GoalPhotoStorage.isManagedRelativePath(original)) {
+          key = original;
+        } else {
+          do {
+            key = 'goal_covers/legacy_${++legacyIndex}.jpg';
+          } while (!reservedPaths.add(key));
+        }
         pathMap[original] = key;
         final file = await _photos.fileFor(original);
         try {
@@ -119,12 +140,29 @@ class BackupService {
     }
     final document = _map(decoded, 'backup');
     if (document['format'] != backupFormat ||
-        document['version'] != backupVersion) {
+        ![1, 2, 3, 4, 5, 6, 7, backupVersion].contains(document['version'])) {
       throw const FormatException('Format atau versi backup tidak didukung.');
     }
     final data = _map(document['data'], 'data');
+    if (document['version'] == 1) data['life_entries'] = <Object?>[];
+    if (document['version'] == 1 || document['version'] == 2) {
+      data['habit_checkins'] = <Object?>[];
+    }
+    if ([1, 2, 3].contains(document['version'])) {
+      data['habit_counters'] = <Object?>[];
+      data['habit_counter_days'] = <Object?>[];
+    }
+    if ([1, 2, 3, 4].contains(document['version'])) {
+      data['wishlist_items'] = <Object?>[];
+    }
+    if ([1, 2, 3, 4, 5].contains(document['version'])) {
+      data['saving_challenges'] = <Object?>[];
+    }
+    if ([1, 2, 3, 4, 5, 6].contains(document['version'])) {
+      data['money_journal'] = <Object?>[];
+    }
     final rows = _validateData(data);
-    final photos = _validatePhotos(document['photos'], rows['saving_goals']!);
+    final photos = _validatePhotos(document['photos'], [...rows['saving_goals']!, ...rows['wishlist_items']!]);
 
     await _ensureRestoreTargetEmpty();
 
@@ -188,6 +226,19 @@ class BackupService {
             ['id', 'habit_id', 'completion_date', 'created_at']);
         await _insertRows('habit_pauses', rows['habit_pauses']!,
             ['id', 'habit_id', 'start_date', 'end_date']);
+        await _insertRows('money_journal', rows['money_journal']!, ['id', 'entry_date', 'note', 'updated_at']);
+        await _insertRows('saving_challenges', rows['saving_challenges']!, ['id', 'goal_id', 'name', 'target_amount', 'start_at', 'end_at']);
+        for (final item in rows['wishlist_items']!) {
+          final photoKey = item['cover_photo_path'] as String?;
+          await _insert('wishlist_items', {...item, 'cover_photo_path': photoKey == null ? null : restoredPaths[photoKey]},
+            ['id', 'name', 'price', 'note', 'purchased', 'created_at', 'cover_photo_path']);
+        }
+        await _insertRows('habit_counters', rows['habit_counters']!, ['habit_id', 'target', 'unit']);
+        await _insertRows('habit_counter_days', rows['habit_counter_days']!, ['habit_id', 'local_date', 'amount', 'updated_at']);
+        await _insertRows('habit_checkins', rows['habit_checkins']!,
+            ['id', 'habit_id', 'recorded_at', 'local_date', 'note']);
+        await _insertRows('life_entries', rows['life_entries']!,
+            ['entry_date', 'journal', 'mood', 'mood_note', 'updated_at']);
         for (final setting in rows['app_settings']!) {
           await _database.customInsert(
             'INSERT INTO app_settings (key, value) VALUES (?, ?) '
@@ -214,8 +265,12 @@ class BackupService {
   }
 
   Future<void> _ensureRestoreTargetEmpty() async {
+    final profile = await _database.customSelect("SELECT COUNT(*) AS total FROM app_settings WHERE key IN ('profile_name', 'profile_note') AND value <> ''").getSingle();
+    if (profile.read<int>('total') > 0) {
+      throw StateError('Restore hanya ke database kosong. Profil yang sudah ada tidak boleh ditimpa.');
+    }
     for (final table in [
-      'savings_transactions', 'budgets', 'income_sources', 'saving_goals', 'habits'
+      'savings_transactions', 'budgets', 'income_sources', 'saving_goals', 'habits', 'life_entries', 'wishlist_items', 'saving_challenges', 'money_journal'
     ]) {
       final count = await _database
           .customSelect('SELECT COUNT(*) AS total FROM $table')
@@ -242,6 +297,13 @@ class BackupService {
       'habit_completions': 500000,
       'habit_pauses': 100000,
       'app_settings': 100,
+      'life_entries': 100000,
+      'habit_checkins': 500000,
+      'habit_counters': 10000,
+      'habit_counter_days': 500000,
+      'wishlist_items': 100000,
+      'saving_challenges': 100000,
+      'money_journal': 100000,
     };
     for (final table in _tables) {
       final list = _list(data[table], table);
@@ -260,8 +322,13 @@ class BackupService {
     _uniqueIds(result, 'habit_reminders');
     _uniqueIds(result, 'habit_completions');
     _uniqueIds(result, 'habit_pauses');
+    _uniqueIds(result, 'habit_checkins');
+    _uniqueIds(result, 'wishlist_items');
+    _uniqueIds(result, 'saving_challenges');
+    _uniqueIds(result, 'money_journal');
 
     final transactionIds = _ids(result['savings_transactions']!);
+    final transactionsById = {for (final row in result['savings_transactions']!) row['id'] as int: row};
     final goalIds = _ids(result['saving_goals']!);
     final habitIds = _ids(result['habits']!);
     final categoryIds = _ids(result['budget_categories']!);
@@ -322,6 +389,11 @@ class BackupService {
       }
       _amount(row['amount']);
       _integer(row['created_at'], 'created_at');
+      final transaction = transactionsById[row['transaction_id']]!;
+      final expectedType = row['direction'] == 'allocate' ? 'deposit' : 'withdrawal';
+      if (transaction['type'] != expectedType || transaction['amount'] != row['amount']) {
+        throw const FormatException('Alokasi backup tidak cocok dengan transaksi terkait.');
+      }
     }
     for (final row in result['habits']!) {
       final frequency = _frequency(_string(row['frequency']));
@@ -385,6 +457,77 @@ class BackupService {
       if (end != null && end.isBefore(start)) {
         throw const FormatException('Rentang jeda backup tidak valid.');
       }
+    }
+    for (final row in result['money_journal']!) {
+      _date(row['entry_date']);
+      final note = _string(row['note'], empty: false);
+      if (note.trim().isEmpty || note.length > 10000) {
+        throw const FormatException('Catatan keuangan backup tidak valid.');
+      }
+      _integer(row['updated_at'], 'updated_at');
+    }
+    for (final row in result['saving_challenges']!) {
+      final name = _string(row['name'], empty: false);
+      final start = _integer(row['start_at'], 'start_at');
+      final end = _integer(row['end_at'], 'end_at');
+      if (!goalIds.contains(row['goal_id']) || name.trim().isEmpty || name.length > 100 || end <= start) {
+        throw const FormatException('Challenge backup tidak valid.');
+      }
+      _amount(row['target_amount']);
+    }
+    for (final row in result['wishlist_items']!) {
+      final name = _string(row['name'], empty: false);
+      final price = _integer(row['price'], 'price');
+      if (name.trim().isEmpty || name.length > 100 || price < 0 || price > 1000000000000 || _string(row['note']).length > 500) {
+        throw const FormatException('Wishlist backup tidak valid.');
+      }
+      _boolInt(row['purchased']);
+      final photo = _optionalString(row['cover_photo_path']);
+      if (photo != null && !GoalPhotoStorage.isManagedRelativePath(photo)) {
+        throw const FormatException('Path foto wishlist tidak valid.');
+      }
+      _integer(row['created_at'], 'created_at');
+    }
+    final counterIds = <int>{};
+    for (final row in result['habit_counters']!) {
+      final habitId = _integer(row['habit_id'], 'habit_id');
+      final target = _integer(row['target'], 'target');
+      final unit = _string(row['unit'], empty: false);
+      if (!habitIds.contains(habitId) || !counterIds.add(habitId) ||
+          target < 1 || target > 1000000 || unit.length > 30) {
+        throw const FormatException('Target counter tidak valid.');
+      }
+    }
+    final counterDates = <String>{};
+    for (final row in result['habit_counter_days']!) {
+      final habitId = _integer(row['habit_id'], 'habit_id');
+      final date = _date(row['local_date']).key;
+      final amount = _integer(row['amount'], 'amount');
+      if (!counterIds.contains(habitId) || !counterDates.add('$habitId:$date') || amount < 0 || amount > 1000000) {
+        throw const FormatException('Riwayat counter tidak valid.');
+      }
+      _integer(row['updated_at'], 'updated_at');
+    }
+    for (final row in result['habit_checkins']!) {
+      if (!habitIds.contains(row['habit_id']) || _string(row['note']).length > 500) {
+        throw const FormatException('Check-in habit backup tidak valid.');
+      }
+      _integer(row['recorded_at'], 'recorded_at');
+      _date(row['local_date']);
+    }
+    final entryDates = <String>{};
+    for (final row in result['life_entries']!) {
+      if (!entryDates.add(_date(row['entry_date']).key)) {
+        throw const FormatException('Tanggal jurnal duplikat.');
+      }
+      if (_string(row['journal']).length > 10000 || _string(row['mood_note']).length > 2000) {
+        throw const FormatException('Catatan backup terlalu panjang.');
+      }
+      final mood = row['mood'];
+      if (mood != null && (mood is! int || mood < 1 || mood > 5)) {
+        throw const FormatException('Mood backup tidak valid.');
+      }
+      _integer(row['updated_at'], 'updated_at');
     }
     final settingKeys = <String>{};
     for (final row in result['app_settings']!) {
@@ -529,7 +672,9 @@ int? _optionalInteger(Object? value) =>
 
 void _amount(Object? value) {
   final amount = _integer(value, 'amount');
-  if (amount <= 0 || amount > 999999999999) {
+  // Closing a goal can release the sum of many deposits, which may exceed
+  // the per-entry input limit even though each deposit was valid.
+  if (amount <= 0) {
     throw const FormatException('Nominal backup tidak valid.');
   }
 }
