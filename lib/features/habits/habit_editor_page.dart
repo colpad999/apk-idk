@@ -164,6 +164,19 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
             ),
             const NeoSectionTitle('IKON & WARNA'),
             const SizedBox(height: 10),
+            NeoCard(shadow: false, child: Row(children: [
+              Container(width: 48, height: 48,
+                decoration: BoxDecoration(color: Color(_color), border: Border.all(color: palette.border, width: 2), borderRadius: BorderRadius.circular(8)),
+                child: Icon(habitIcon(_icon), color: const Color(0xFF171717))),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Ikon habit ini', style: Theme.of(context).textTheme.titleMedium),
+                Text(habitIconLabels[_icon] ?? 'Ikon tersimpan', style: TextStyle(color: palette.muted)),
+              ])),
+            ])),
+            const SizedBox(height: 10),
+            const Text('Pilih ikon', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
             Wrap(spacing: 7, runSpacing: 7, children: [
               for (final entry in habitIconOptions.entries)
                 _ChoiceTile(
@@ -174,8 +187,10 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
                   child: Icon(entry.value, color: palette.text),
                 ),
             ]),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [
+            const SizedBox(height: 14),
+            const Text('Pilih warna', style: TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
               for (final color in habitColorOptions)
                 _ChoiceTile(
                   selected: _color == color,

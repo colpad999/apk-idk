@@ -58,6 +58,13 @@ const habitColorOptions = <int>[
   0xFFFF8064,
   0xFFA7C7FF,
   0xFFD7B8FF,
+  0xFFFFB4D1,
+  0xFF9EE8DD,
+  0xFFFFCB9B,
+  0xFFD1E7A3,
+  0xFFC0D8FF,
+  0xFFF4BFEA,
+  0xFFFFE5A5,
 ];
 
 IconData habitIcon(String key) => habitIconOptions[key] ?? Icons.savings_outlined;
